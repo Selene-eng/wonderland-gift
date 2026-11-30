@@ -1604,71 +1604,75 @@ function openKeepsakeModal(idx) {
 const BEAUTY_PRESETS = {
   creamy: {
     label: "✨ 立体冷白",
-    poreSmooth: 0.72,
-    edgeThresh: 26,
-    contourBoost: 0.34,   // 3D nose-bridge, cheekbone & jawline micro-contouring!
-    featureSharp: 0.32,   // crisp eye catchlights, lashes & hair definition
-    midLift: 0.22,        // balanced lift (never washes out contour shadows)
-    sContrast: 0.14,      // anchors rich dark hair/pupils & sculpted T-zone highlights
-    spotStrength: 0.15,   // 3D studio key-light separating subject from background
-    lipBoost: 0.14,
-    rGain: 1.032,
-    gGain: 1.004,
-    bGain: 1.064,
-    rBias: 1,
-    gBias: 0,
-    bBias: 4
+    poreSmooth: 0.74,
+    edgeThresh: 28,
+    highlightSculpt: 0.48, // lifts nose-bridge, brow & cheekbone 3D highlights without darkening shadows!
+    featureSharp: 0.32,    // crisp eye catchlights, lashes & hair definition
+    baseLift: 0.32,        // bright, airy high-key skin illumination!
+    targetLum: 156,        // auto-brightens dim indoor faces up to studio ring-light level!
+    ringLight: 0.06,       // pure additive 3D face spotlight (zero corner darkening!)
+    lipBoost: 0.16,
+    bloom: 0.07,
+    rGain: 1.035,
+    gGain: 1.012,
+    bGain: 1.075,
+    rBias: 3,
+    gBias: 1,
+    bBias: 6
   },
   sculpt: {
     label: "💎 3D骨相光影",
-    poreSmooth: 0.66,
-    edgeThresh: 25,
-    contourBoost: 0.52,   // strong editorial studio dodge & burn 3D bone structure!
-    featureSharp: 0.42,
-    midLift: 0.16,
-    sContrast: 0.22,
-    spotStrength: 0.22,
-    lipBoost: 0.16,
-    rGain: 1.028,
-    gGain: 1.006,
-    bGain: 1.042,
-    rBias: 0,
-    gBias: 0,
-    bBias: 2
+    poreSmooth: 0.68,
+    edgeThresh: 26,
+    highlightSculpt: 0.65, // strong 3D T-zone & apple-cheek sculptural pop while keeping bright skin!
+    featureSharp: 0.40,
+    baseLift: 0.28,
+    targetLum: 152,
+    ringLight: 0.08,
+    lipBoost: 0.18,
+    bloom: 0.05,
+    rGain: 1.032,
+    gGain: 1.012,
+    bGain: 1.055,
+    rBias: 2,
+    gBias: 1,
+    bBias: 4
   },
   peach: {
     label: "🌸 立体蜜桃",
-    poreSmooth: 0.72,
-    edgeThresh: 26,
-    contourBoost: 0.32,
-    featureSharp: 0.28,
-    midLift: 0.21,
-    sContrast: 0.13,
-    spotStrength: 0.15,
-    lipBoost: 0.22,
-    rGain: 1.054,
-    gGain: 0.996,
-    bGain: 1.030,
-    rBias: 3,
-    gBias: 0,
-    bBias: 2
+    poreSmooth: 0.74,
+    edgeThresh: 28,
+    highlightSculpt: 0.44,
+    featureSharp: 0.30,
+    baseLift: 0.32,
+    targetLum: 156,
+    ringLight: 0.06,
+    lipBoost: 0.24,
+    bloom: 0.08,
+    rGain: 1.058,
+    gGain: 1.008,
+    bGain: 1.042,
+    rBias: 5,
+    gBias: 1,
+    bBias: 4
   },
   ccd: {
     label: "🎞️ 富士立体闪光",
-    poreSmooth: 0.62,
-    edgeThresh: 25,
-    contourBoost: 0.40,   // authentic Instax direct Xenon flash 3D foreground pop!
+    poreSmooth: 0.66,
+    edgeThresh: 27,
+    highlightSculpt: 0.52, // bright direct-flash high-key face pop!
     featureSharp: 0.34,
-    midLift: 0.19,
-    sContrast: 0.20,
-    spotStrength: 0.28,   // bright sculpted subject + classic Instax background depth falloff
-    lipBoost: 0.15,
-    rGain: 1.026,
-    gGain: 1.016,
-    bGain: 1.034,
-    rBias: 1,
-    gBias: 1,
-    bBias: 2
+    baseLift: 0.30,
+    targetLum: 154,
+    ringLight: 0.09,
+    lipBoost: 0.16,
+    bloom: 0.08,
+    rGain: 1.034,
+    gGain: 1.022,
+    bGain: 1.048,
+    rBias: 4,
+    gBias: 3,
+    bBias: 5
   },
   natural: {
     label: "🌿 原图",
@@ -1703,8 +1707,8 @@ function cropSourceToInstaxCanvas(sourceEl, srcW, srcH, mirrorX = false) {
   return cv;
 }
 
-// Two-Scale Frequency-Separated 3D Portrait Beautifier:
-// Smooths fine skin pores while sculpting 3D nose-bridge/cheekbone highlights, jawline contours, eye sparkle & subject depth!
+// High-Key Luminous 3D Ring-Light Portrait Beautifier:
+// Auto-brightens dim indoor shots + smooths pores + sculpts 3D T-zone/cheekbone highlights without darkening shadows!
 function applyPortraitBeautyToCanvas(rawCanvas, modeKey = "creamy") {
   const preset = BEAUTY_PRESETS[modeKey] || BEAUTY_PRESETS.creamy;
   if (preset.isNatural) {
@@ -1732,7 +1736,7 @@ function applyPortraitBeautyToCanvas(rawCanvas, modeKey = "creamy") {
   fCtx.imageSmoothingQuality = "high";
   fCtx.drawImage(fineSmall, 0, 0, W, H);
 
-  // Scale 2: Broad 3D Bone-Structure Blur (~20px radius via 32x43 pyramid) — isolates nose bridge, cheekbones & jawline!
+  // Scale 2: Broad 3D Bone-Structure Blur (~20px radius via 32x43 pyramid) — isolates nose bridge & cheekbones!
   const broadTiny = document.createElement("canvas");
   broadTiny.width = 32;
   broadTiny.height = 43;
@@ -1756,6 +1760,25 @@ function applyPortraitBeautyToCanvas(rawCanvas, modeKey = "creamy") {
   const fineData = fCtx.getImageData(0, 0, W, H).data;
   const broadData = brCtx.getImageData(0, 0, W, H).data;
 
+  // Measure average portrait FACE zone luminance (x:34%..66%, y:24%..62%) so dim indoor selfies
+  // get strong ring-light fill without overexposing bright faces in dark night scenes!
+  let lumSum = 0;
+  let lumCount = 0;
+  const x0 = Math.floor(W * 0.34), x1 = Math.floor(W * 0.66);
+  const y0 = Math.floor(H * 0.24), y1 = Math.floor(H * 0.62);
+  for (let sy = y0; sy < y1; sy += 5) {
+    for (let sx = x0; sx < x1; sx += 5) {
+      const p = (sy * W + sx) * 4;
+      lumSum += origData[p] * 0.299 + origData[p + 1] * 0.587 + origData[p + 2] * 0.114;
+      lumCount++;
+    }
+  }
+  const faceLum = lumCount > 0 ? lumSum / lumCount : 130;
+  const autoFillLift = faceLum < preset.targetLum
+    ? Math.min(0.40, ((preset.targetLum - faceLum) / 125) * 0.44)
+    : 0;
+  const totalLift = preset.baseLift + autoFillLift;
+
   const outCanvas = document.createElement("canvas");
   outCanvas.width = W;
   outCanvas.height = H;
@@ -1766,11 +1789,9 @@ function applyPortraitBeautyToCanvas(rawCanvas, modeKey = "creamy") {
   const {
     poreSmooth,
     edgeThresh,
-    contourBoost,
+    highlightSculpt,
     featureSharp,
-    midLift,
-    sContrast,
-    spotStrength,
+    ringLight,
     lipBoost,
     rGain,
     gGain,
@@ -1794,7 +1815,7 @@ function applyPortraitBeautyToCanvas(rawCanvas, modeKey = "creamy") {
 
     for (let x = 0; x < W; x++, idx += 4) {
       const dx = (x - cx) * invRx;
-      const r2 = dx * dx + dy2; // 0 at face center, ~1 at frame edges
+      const r2 = dx * dx + dy2;
 
       const r = origData[idx];
       const g = origData[idx + 1];
@@ -1813,86 +1834,84 @@ function applyPortraitBeautyToCanvas(rawCanvas, modeKey = "creamy") {
       const hfG = g - fg;
       const hfB = b - fb;
       const hfDiff = (Math.abs(hfR) + Math.abs(hfG) + Math.abs(hfB)) * 0.333333;
-      const isSkinTone = fr > 45 && fr > fg * 0.89 && fg > fb * 0.75 && fr - fb > 6;
+      const isSkinTone = fr > 38 && fr > fg * 0.88 && fg > fb * 0.74 && fr - fb > 5;
 
       let detailScale = 1.0;
       if (isSkinTone && hfDiff < edgeThresh) {
-        // Suppress pore roughness while smoothly transitioning near edges
-        const smoothW = (1 - hfDiff * invThresh) * poreSmooth;
-        detailScale = 1.0 - smoothW;
+        detailScale = 1.0 - (1 - hfDiff * invThresh) * poreSmooth;
       } else if (hfDiff >= 11 && r2 < 0.85) {
-        // Crisp catchlights on pupils, eyelashes, eyebrows & hair strands
         detailScale = 1.0 + featureSharp * Math.min(1, (hfDiff - 11) * 0.04);
       }
 
-      // Subtle outer-edge depth-of-field softness so center person pops forward in 3D!
-      if (r2 > 0.72) {
-        const bgSoft = Math.min(0.38, (r2 - 0.72) * 0.45);
-        detailScale *= 1 - bgSoft;
-      }
-
-      // 2. Medium-Frequency 3D Facial Bone-Structure Sculpting (Dodge & Burn)!
-      // (fLum - bLum) > 0 on nose bridge, apple-cheeks & brow bone; < 0 on nose shadow, eye socket & jawline!
+      // 2. Positive-Biased 3D Bone-Structure Highlights (lifts nose bridge & cheekbones, NEVER muddies shadows!)
       const fLum = fr * 0.299 + fg * 0.587 + fb * 0.114;
       const bLum = br * 0.299 + bg * 0.587 + bb * 0.114;
-      const rawStruct = (fLum - bLum) * contourBoost;
-      // Slightly favor luminous T-zone highlights (+22 max) and clean natural contour shadows (-16 max)
-      const structDelta = rawStruct > 0 ? Math.min(22, rawStruct * 1.12) : Math.max(-16, rawStruct * 0.88);
+      const diffBand = fLum - bLum;
+      const structDelta = diffBand > 0
+        ? Math.min(26, diffBand * highlightSculpt * 1.25)
+        : Math.max(-3.5, diffBand * 0.14);
 
       let sr = fr + hfR * detailScale + structDelta;
       let sg = fg + hfG * detailScale + structDelta;
       let sb = fb + hfB * detailScale + structDelta;
 
-      // Extra Pearlescent Specular Pop on High-Key T-Zone / Nose-Bridge / Cheekbone Peaks!
-      if (isSkinTone && fLum > 148 && fLum > bLum + 4) {
-        const specularPop = Math.min(10, (fLum - 148) * 0.11);
-        sr += specularPop;
-        sg += specularPop;
-        sb += specularPop * 1.05;
+      // Pearlescent Specular Pop on Nose-Bridge / Forehead / Cheekbone Peaks
+      if (isSkinTone && diffBand > 2.5) {
+        const peakGlow = Math.min(12, (diffBand - 2.5) * 0.38);
+        sr += peakGlow;
+        sg += peakGlow;
+        sb += peakGlow * 1.06;
       }
 
-      // 3. Natural 3D Lip & Cheek Rosy Vitality
+      // 3. Natural Lip & Cheek Rosy Vitality
       const redness = sr - sg;
-      if (redness > 22 && sr > 90 && sg < 155) {
-        const boost = Math.min(10, (redness - 22) * lipBoost);
+      if (redness > 20 && sr > 85 && sg < 165) {
+        const boost = Math.min(11, (redness - 20) * lipBoost);
         sr += boost;
-        sg -= boost * 0.22;
+        sg -= boost * 0.15;
       }
 
-      // Clamp to 0..255 before tone curves
       sr = sr < 0 ? 0 : sr > 255 ? 255 : sr;
       sg = sg < 0 ? 0 : sg > 255 ? 255 : sg;
       sb = sb < 0 ? 0 : sb > 255 ? 255 : sb;
 
-      // 4. 3D Portrait S-Curve + Spatial Studio Key-Light (foreground bright & dimensional, darks stay rich!)
-      const spotLift = midLift * Math.max(0.25, 1.12 - r2 * 0.65);
-      sr += spotLift * sr * (255 - sr) * inv255;
-      sg += spotLift * sg * (255 - sg) * inv255;
-      sb += spotLift * sb * (255 - sb) * inv255;
+      // 4. High-Key Luminous Ring-Light Lift (keeps pupils <26 crisp dark, lifts all skin & background brightly!)
+      const darkAnchor = fLum < 28 ? 0.45 + (fLum / 28) * 0.55 : 1.0;
+      const effLift = totalLift * darkAnchor;
+      sr += effLift * sr * (255 - sr) * inv255;
+      sg += effLift * sg * (255 - sg) * inv255;
+      sb += effLift * sb * (255 - sb) * inv255;
 
-      // Gentle S-curve contrast around pivot 122 so hair, pupils & jawline contours stay deep & 3D
-      if (sContrast > 0) {
-        const applyS = (v) => {
-          const n = v * inv255;
-          const sc = n + sContrast * n * (1 - n) * (n - 0.46) * 2.2;
-          return sc * 255;
-        };
-        sr = applyS(sr);
-        sg = applyS(sg);
-        sb = applyS(sb);
-      }
+      // Pure additive 3D center face spotlight (>= 1.0 everywhere so edges NEVER turn dark or gloomy!)
+      const spotBoost = 1.0 + ringLight * Math.max(0, 1 - r2 * 0.95);
 
-      // Spatial 3D Subject-Background Depth Falloff (subtle studio flash falloff at outer corners)
-      const vignette = 1 + spotStrength * (0.18 - Math.min(1.25, r2) * 0.52);
+      let outR = (sr * rGain + rBias) * spotBoost;
+      let outG = (sg * gGain + gBias) * spotBoost;
+      let outB = (sb * bGain + bBias) * spotBoost;
 
-      dst[idx]     = (sr * rGain + rBias) * vignette;
-      dst[idx + 1] = (sg * gGain + gBias) * vignette;
-      dst[idx + 2] = (sb * bGain + bBias) * vignette;
+      // Smooth film-like highlight roll-off shoulder above 205 so bright skin never clips into flat white!
+      if (outR > 205) outR = 205 + (outR - 205) * 0.52;
+      if (outG > 205) outG = 205 + (outG - 205) * 0.52;
+      if (outB > 205) outB = 205 + (outB - 205) * 0.52;
+
+      dst[idx]     = outR;
+      dst[idx + 1] = outG;
+      dst[idx + 2] = outB;
       dst[idx + 3] = 255;
     }
   }
 
   outCtx.putImageData(outImg, 0, 0);
+
+  // 5. Airy Pearlescent Water-Glow Bloom
+  if (preset.bloom > 0) {
+    outCtx.save();
+    outCtx.globalCompositeOperation = "screen";
+    outCtx.globalAlpha = preset.bloom;
+    outCtx.drawImage(fineCanvas, 0, 0, W, H);
+    outCtx.restore();
+  }
+
   return outCanvas.toDataURL("image/jpeg", 0.92);
 }
 
@@ -2583,15 +2602,14 @@ function downloadInstaxCardPng(item) {
       sh = img.width / ta;
       sy = (img.height - sh) / 2;
     }
-    ctx.filter = "contrast(1.02) brightness(1.03)";
+    ctx.filter = "brightness(1.05) contrast(1.02)";
     ctx.drawImage(img, sx, sy, sw, sh, wx, wy, ww, wh);
     ctx.filter = "none";
 
-    // Soft flattering flash lift + gentle edge vignette
-    const vig = ctx.createRadialGradient(wx + ww / 2, wy + wh * 0.42, 60, wx + ww / 2, wy + wh / 2, 410);
-    vig.addColorStop(0, "rgba(255,252,248,0.10)");
-    vig.addColorStop(0.62, "rgba(0,0,0,0)");
-    vig.addColorStop(1, "rgba(28,22,26,0.16)");
+    // Pure luminous center flash sheen (zero dark corner vignette!)
+    const vig = ctx.createRadialGradient(wx + ww / 2, wy + wh * 0.42, 40, wx + ww / 2, wy + wh / 2, 380);
+    vig.addColorStop(0, "rgba(255,253,250,0.10)");
+    vig.addColorStop(1, "rgba(255,255,255,0)");
     ctx.fillStyle = vig;
     ctx.fillRect(wx, wy, ww, wh);
 

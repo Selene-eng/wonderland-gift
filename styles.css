@@ -1663,7 +1663,7 @@ body[data-scene="cake"] .orb-3 {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: brightness(1.07) contrast(1.06) saturate(1.08);
+  filter: brightness(1.18) contrast(1.03) saturate(1.08);
   transition: filter 0.25s ease;
 }
 .lens-live-wrap video {
@@ -1671,15 +1671,15 @@ body[data-scene="cake"] .orb-3 {
 }
 .lens-live-wrap video[data-beauty="sculpt"],
 .monitor-screen video[data-beauty="sculpt"] {
-  filter: brightness(1.05) contrast(1.13) saturate(1.06);
+  filter: brightness(1.15) contrast(1.08) saturate(1.07);
 }
 .lens-live-wrap video[data-beauty="peach"],
 .monitor-screen video[data-beauty="peach"] {
-  filter: brightness(1.07) contrast(1.06) saturate(1.15) hue-rotate(-3deg);
+  filter: brightness(1.18) contrast(1.03) saturate(1.15) hue-rotate(-3deg);
 }
 .lens-live-wrap video[data-beauty="ccd"],
 .monitor-screen video[data-beauty="ccd"] {
-  filter: brightness(1.08) contrast(1.11) saturate(1.04);
+  filter: brightness(1.17) contrast(1.05) saturate(1.06);
 }
 .lens-live-wrap video[data-beauty="natural"],
 .monitor-screen video[data-beauty="natural"] {
@@ -1957,16 +1957,16 @@ body[data-scene="cake"] .orb-3 {
     0 0 0 0.8px rgba(35, 30, 32, 0.22);
 }
 
-/* Creamy Luminous Fuji Portrait Curve (flattering fair skin, zero muddy sepia or harsh shadows!) */
+/* Creamy High-Key Luminous Fuji Portrait Curve (bright, translucent fair skin!) */
 .instax-window img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
-  filter: contrast(1.02) brightness(1.03);
+  filter: brightness(1.05) contrast(1.02);
 }
 
-/* Soft Xenon Flash Center Lift + Gentle Airy Edge Vignette */
+/* Soft Pearlescent Flash Sheen (zero dark vignette!) */
 .instax-window::before {
   content: "";
   position: absolute;
@@ -1974,7 +1974,7 @@ body[data-scene="cake"] .orb-3 {
   z-index: 2;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at 50% 42%, rgba(255, 252, 248, 0.14) 0%, rgba(255, 248, 244, 0) 58%, rgba(28, 22, 26, 0.15) 100%);
+    radial-gradient(ellipse at 50% 40%, rgba(255, 253, 250, 0.12) 0%, rgba(255, 250, 248, 0) 68%);
 }
 
 /* Glossy Plastic Specular Reflection Sheen + Fine Silver-Halide Film Grain */
