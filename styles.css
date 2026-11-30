@@ -1663,23 +1663,23 @@ body[data-scene="cake"] .orb-3 {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: brightness(1.13) contrast(0.95) saturate(1.06);
+  filter: brightness(1.07) contrast(1.06) saturate(1.08);
   transition: filter 0.25s ease;
 }
 .lens-live-wrap video {
   transform: scaleX(-1); /* natural selfie mirror */
 }
+.lens-live-wrap video[data-beauty="sculpt"],
+.monitor-screen video[data-beauty="sculpt"] {
+  filter: brightness(1.05) contrast(1.13) saturate(1.06);
+}
 .lens-live-wrap video[data-beauty="peach"],
 .monitor-screen video[data-beauty="peach"] {
-  filter: brightness(1.13) contrast(0.95) saturate(1.14) hue-rotate(-3deg);
-}
-.lens-live-wrap video[data-beauty="clear"],
-.monitor-screen video[data-beauty="clear"] {
-  filter: brightness(1.09) contrast(0.99) saturate(1.05);
+  filter: brightness(1.07) contrast(1.06) saturate(1.15) hue-rotate(-3deg);
 }
 .lens-live-wrap video[data-beauty="ccd"],
 .monitor-screen video[data-beauty="ccd"] {
-  filter: brightness(1.11) contrast(0.96) saturate(1.02) sepia(0.04);
+  filter: brightness(1.08) contrast(1.11) saturate(1.04);
 }
 .lens-live-wrap video[data-beauty="natural"],
 .monitor-screen video[data-beauty="natural"] {
