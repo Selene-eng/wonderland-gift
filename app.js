@@ -1603,76 +1603,64 @@ function openKeepsakeModal(idx) {
 // ==================== SCENE C: FUJIFILM INSTAX MINI + PORTRAIT BEAUTIFIER + LIVE SELFIE + DOODLE ====================
 const BEAUTY_PRESETS = {
   creamy: {
-    label: "✨ 立体冷白",
-    poreSmooth: 0.74,
-    edgeThresh: 28,
-    highlightSculpt: 0.48, // lifts nose-bridge, brow & cheekbone 3D highlights without darkening shadows!
-    featureSharp: 0.32,    // crisp eye catchlights, lashes & hair definition
-    baseLift: 0.32,        // bright, airy high-key skin illumination!
-    targetLum: 156,        // auto-brightens dim indoor faces up to studio ring-light level!
-    ringLight: 0.06,       // pure additive 3D face spotlight (zero corner darkening!)
-    lipBoost: 0.16,
-    bloom: 0.07,
-    rGain: 1.035,
-    gGain: 1.012,
-    bGain: 1.075,
-    rBias: 3,
-    gBias: 1,
-    bBias: 6
-  },
-  sculpt: {
-    label: "💎 3D骨相光影",
-    poreSmooth: 0.68,
-    edgeThresh: 26,
-    highlightSculpt: 0.65, // strong 3D T-zone & apple-cheek sculptural pop while keeping bright skin!
-    featureSharp: 0.40,
-    baseLift: 0.28,
-    targetLum: 152,
-    ringLight: 0.08,
-    lipBoost: 0.18,
-    bloom: 0.05,
-    rGain: 1.032,
-    gGain: 1.012,
-    bGain: 1.055,
+    label: "✨ 奶油冷白",
+    smoothSkin: 0.68,
+    smoothBg: 0.18,
+    edgeThresh: 32,
+    lift: 0.34,
+    rGain: 1.036,
+    gGain: 1.006,
+    bGain: 1.068,
     rBias: 2,
-    gBias: 1,
-    bBias: 4
+    gBias: 0,
+    bBias: 5,
+    floor: 0,
+    bloom: 0.13
   },
   peach: {
-    label: "🌸 立体蜜桃",
-    poreSmooth: 0.74,
-    edgeThresh: 28,
-    highlightSculpt: 0.44,
-    featureSharp: 0.30,
-    baseLift: 0.32,
-    targetLum: 156,
-    ringLight: 0.06,
-    lipBoost: 0.24,
-    bloom: 0.08,
+    label: "🌸 蜜桃粉嫩",
+    smoothSkin: 0.68,
+    smoothBg: 0.18,
+    edgeThresh: 32,
+    lift: 0.31,
     rGain: 1.058,
-    gGain: 1.008,
+    gGain: 0.996,
+    bGain: 1.034,
+    rBias: 4,
+    gBias: 0,
+    bBias: 3,
+    floor: 0,
+    bloom: 0.14
+  },
+  clear: {
+    label: "🥛 水光清透",
+    smoothSkin: 0.48,
+    smoothBg: 0.12,
+    edgeThresh: 28,
+    lift: 0.23,
+    rGain: 1.022,
+    gGain: 1.016,
     bGain: 1.042,
-    rBias: 5,
+    rBias: 1,
     gBias: 1,
-    bBias: 4
+    bBias: 3,
+    floor: 0,
+    bloom: 0.08
   },
   ccd: {
-    label: "🎞️ 富士立体闪光",
-    poreSmooth: 0.66,
-    edgeThresh: 27,
-    highlightSculpt: 0.52, // bright direct-flash high-key face pop!
-    featureSharp: 0.34,
-    baseLift: 0.30,
-    targetLum: 154,
-    ringLight: 0.09,
-    lipBoost: 0.16,
-    bloom: 0.08,
-    rGain: 1.034,
+    label: "🎞️ 富士胶片",
+    smoothSkin: 0.56,
+    smoothBg: 0.16,
+    edgeThresh: 30,
+    lift: 0.27,
+    rGain: 1.028,
     gGain: 1.022,
-    bGain: 1.048,
-    rBias: 4,
-    gBias: 3,
-    bBias: 5
+    bGain: 1.036,
+    rBias: 2,
+    gBias: 2,
+    bBias: 3,
+    floor: 7,
+    bloom: 0.12
   },
   natural: {
     label: "🌿 原图",
@@ -1707,8 +1695,7 @@ function cropSourceToInstaxCanvas(sourceEl, srcW, srcH, mirrorX = false) {
   return cv;
 }
 
-// High-Key Luminous 3D Ring-Light Portrait Beautifier:
-// Auto-brightens dim indoor shots + smooths pores + sculpts 3D T-zone/cheekbone highlights without darkening shadows!
+// Cross-Browser (100% iOS Safari & WeChat WebKit Compatible!) Edge-Preserving Skin Smoothing & Tone Beautifier
 function applyPortraitBeautyToCanvas(rawCanvas, modeKey = "creamy") {
   const preset = BEAUTY_PRESETS[modeKey] || BEAUTY_PRESETS.creamy;
   if (preset.isNatural) {
@@ -1719,65 +1706,38 @@ function applyPortraitBeautyToCanvas(rawCanvas, modeKey = "creamy") {
   const H = rawCanvas.height;
   const rawCtx = rawCanvas.getContext("2d", { willReadFrequently: true });
 
-  // Scale 1: Fine Pore-Scale Blur (~3.4px radius via 160x216 pyramid) — isolates pores vs sharp eyes/lashes
-  const fineSmall = document.createElement("canvas");
-  fineSmall.width = 160;
-  fineSmall.height = 216;
-  const fsCtx = fineSmall.getContext("2d");
-  fsCtx.imageSmoothingEnabled = true;
-  fsCtx.imageSmoothingQuality = "high";
-  fsCtx.drawImage(rawCanvas, 0, 0, fineSmall.width, fineSmall.height);
+  // Hardware-accelerated multi-stage pyramid blur (works on all iOS WebKit / WeChat versions without ctx.filter!)
+  const mid1 = document.createElement("canvas");
+  mid1.width = 138;
+  mid1.height = 186;
+  const m1Ctx = mid1.getContext("2d");
+  m1Ctx.imageSmoothingEnabled = true;
+  m1Ctx.imageSmoothingQuality = "high";
+  m1Ctx.drawImage(rawCanvas, 0, 0, mid1.width, mid1.height);
 
-  const fineCanvas = document.createElement("canvas");
-  fineCanvas.width = W;
-  fineCanvas.height = H;
-  const fCtx = fineCanvas.getContext("2d", { willReadFrequently: true });
-  fCtx.imageSmoothingEnabled = true;
-  fCtx.imageSmoothingQuality = "high";
-  fCtx.drawImage(fineSmall, 0, 0, W, H);
+  const mid2 = document.createElement("canvas");
+  mid2.width = 56;
+  mid2.height = 75;
+  const m2Ctx = mid2.getContext("2d");
+  m2Ctx.imageSmoothingEnabled = true;
+  m2Ctx.imageSmoothingQuality = "high";
+  m2Ctx.drawImage(mid1, 0, 0, mid2.width, mid2.height);
 
-  // Scale 2: Broad 3D Bone-Structure Blur (~20px radius via 32x43 pyramid) — isolates nose bridge & cheekbones!
-  const broadTiny = document.createElement("canvas");
-  broadTiny.width = 32;
-  broadTiny.height = 43;
-  const btCtx = broadTiny.getContext("2d");
-  btCtx.imageSmoothingEnabled = true;
-  btCtx.imageSmoothingQuality = "high";
-  btCtx.drawImage(fineSmall, 0, 0, broadTiny.width, broadTiny.height);
+  m1Ctx.clearRect(0, 0, mid1.width, mid1.height);
+  m1Ctx.drawImage(mid2, 0, 0, mid1.width, mid1.height);
 
-  fsCtx.clearRect(0, 0, fineSmall.width, fineSmall.height);
-  fsCtx.drawImage(broadTiny, 0, 0, fineSmall.width, fineSmall.height);
+  const blurCanvas = document.createElement("canvas");
+  blurCanvas.width = W;
+  blurCanvas.height = H;
+  const bCtx = blurCanvas.getContext("2d", { willReadFrequently: true });
+  bCtx.imageSmoothingEnabled = true;
+  bCtx.imageSmoothingQuality = "high";
+  bCtx.drawImage(mid1, 0, 0, W, H);
 
-  const broadCanvas = document.createElement("canvas");
-  broadCanvas.width = W;
-  broadCanvas.height = H;
-  const brCtx = broadCanvas.getContext("2d", { willReadFrequently: true });
-  brCtx.imageSmoothingEnabled = true;
-  brCtx.imageSmoothingQuality = "high";
-  brCtx.drawImage(fineSmall, 0, 0, W, H);
-
-  const origData = rawCtx.getImageData(0, 0, W, H).data;
-  const fineData = fCtx.getImageData(0, 0, W, H).data;
-  const broadData = brCtx.getImageData(0, 0, W, H).data;
-
-  // Measure average portrait FACE zone luminance (x:34%..66%, y:24%..62%) so dim indoor selfies
-  // get strong ring-light fill without overexposing bright faces in dark night scenes!
-  let lumSum = 0;
-  let lumCount = 0;
-  const x0 = Math.floor(W * 0.34), x1 = Math.floor(W * 0.66);
-  const y0 = Math.floor(H * 0.24), y1 = Math.floor(H * 0.62);
-  for (let sy = y0; sy < y1; sy += 5) {
-    for (let sx = x0; sx < x1; sx += 5) {
-      const p = (sy * W + sx) * 4;
-      lumSum += origData[p] * 0.299 + origData[p + 1] * 0.587 + origData[p + 2] * 0.114;
-      lumCount++;
-    }
-  }
-  const faceLum = lumCount > 0 ? lumSum / lumCount : 130;
-  const autoFillLift = faceLum < preset.targetLum
-    ? Math.min(0.40, ((preset.targetLum - faceLum) / 125) * 0.44)
-    : 0;
-  const totalLift = preset.baseLift + autoFillLift;
+  const origImg = rawCtx.getImageData(0, 0, W, H);
+  const blurImg = bCtx.getImageData(0, 0, W, H);
+  const od = origImg.data;
+  const bd = blurImg.data;
 
   const outCanvas = document.createElement("canvas");
   outCanvas.width = W;
@@ -1786,129 +1746,51 @@ function applyPortraitBeautyToCanvas(rawCanvas, modeKey = "creamy") {
   const outImg = outCtx.createImageData(W, H);
   const dst = outImg.data;
 
-  const {
-    poreSmooth,
-    edgeThresh,
-    highlightSculpt,
-    featureSharp,
-    ringLight,
-    lipBoost,
-    rGain,
-    gGain,
-    bGain,
-    rBias,
-    gBias,
-    bBias
-  } = preset;
-
+  const { smoothSkin, smoothBg, edgeThresh, lift, rGain, gGain, bGain, rBias, gBias, bBias, floor } = preset;
   const invThresh = 1 / edgeThresh;
   const inv255 = 1 / 255;
-  const cx = W * 0.5;
-  const cy = H * 0.42;
-  const invRx = 1 / (W * 0.56);
-  const invRy = 1 / (H * 0.54);
 
-  for (let y = 0; y < H; y++) {
-    const dy = (y - cy) * invRy;
-    const dy2 = dy * dy;
-    let idx = y * W * 4;
+  for (let i = 0, len = od.length; i < len; i += 4) {
+    const r = od[i];
+    const g = od[i + 1];
+    const b = od[i + 2];
+    const br = bd[i];
+    const bg = bd[i + 1];
+    const bb = bd[i + 2];
 
-    for (let x = 0; x < W; x++, idx += 4) {
-      const dx = (x - cx) * invRx;
-      const r2 = dx * dx + dy2;
-
-      const r = origData[idx];
-      const g = origData[idx + 1];
-      const b = origData[idx + 2];
-
-      const fr = fineData[idx];
-      const fg = fineData[idx + 1];
-      const fb = fineData[idx + 2];
-
-      const br = broadData[idx];
-      const bg = broadData[idx + 1];
-      const bb = broadData[idx + 2];
-
-      // 1. High-Frequency Separation: Smooth fine pores on skin, sharpen eyes/lashes/brows/lips!
-      const hfR = r - fr;
-      const hfG = g - fg;
-      const hfB = b - fb;
-      const hfDiff = (Math.abs(hfR) + Math.abs(hfG) + Math.abs(hfB)) * 0.333333;
-      const isSkinTone = fr > 38 && fr > fg * 0.88 && fg > fb * 0.74 && fr - fb > 5;
-
-      let detailScale = 1.0;
-      if (isSkinTone && hfDiff < edgeThresh) {
-        detailScale = 1.0 - (1 - hfDiff * invThresh) * poreSmooth;
-      } else if (hfDiff >= 11 && r2 < 0.85) {
-        detailScale = 1.0 + featureSharp * Math.min(1, (hfDiff - 11) * 0.04);
-      }
-
-      // 2. Positive-Biased 3D Bone-Structure Highlights (lifts nose bridge & cheekbones, NEVER muddies shadows!)
-      const fLum = fr * 0.299 + fg * 0.587 + fb * 0.114;
-      const bLum = br * 0.299 + bg * 0.587 + bb * 0.114;
-      const diffBand = fLum - bLum;
-      const structDelta = diffBand > 0
-        ? Math.min(26, diffBand * highlightSculpt * 1.25)
-        : Math.max(-3.5, diffBand * 0.14);
-
-      let sr = fr + hfR * detailScale + structDelta;
-      let sg = fg + hfG * detailScale + structDelta;
-      let sb = fb + hfB * detailScale + structDelta;
-
-      // Pearlescent Specular Pop on Nose-Bridge / Forehead / Cheekbone Peaks
-      if (isSkinTone && diffBand > 2.5) {
-        const peakGlow = Math.min(12, (diffBand - 2.5) * 0.38);
-        sr += peakGlow;
-        sg += peakGlow;
-        sb += peakGlow * 1.06;
-      }
-
-      // 3. Natural Lip & Cheek Rosy Vitality
-      const redness = sr - sg;
-      if (redness > 20 && sr > 85 && sg < 165) {
-        const boost = Math.min(11, (redness - 20) * lipBoost);
-        sr += boost;
-        sg -= boost * 0.15;
-      }
-
-      sr = sr < 0 ? 0 : sr > 255 ? 255 : sr;
-      sg = sg < 0 ? 0 : sg > 255 ? 255 : sg;
-      sb = sb < 0 ? 0 : sb > 255 ? 255 : sb;
-
-      // 4. High-Key Luminous Ring-Light Lift (keeps pupils <26 crisp dark, lifts all skin & background brightly!)
-      const darkAnchor = fLum < 28 ? 0.45 + (fLum / 28) * 0.55 : 1.0;
-      const effLift = totalLift * darkAnchor;
-      sr += effLift * sr * (255 - sr) * inv255;
-      sg += effLift * sg * (255 - sg) * inv255;
-      sb += effLift * sb * (255 - sb) * inv255;
-
-      // Pure additive 3D center face spotlight (>= 1.0 everywhere so edges NEVER turn dark or gloomy!)
-      const spotBoost = 1.0 + ringLight * Math.max(0, 1 - r2 * 0.95);
-
-      let outR = (sr * rGain + rBias) * spotBoost;
-      let outG = (sg * gGain + gBias) * spotBoost;
-      let outB = (sb * bGain + bBias) * spotBoost;
-
-      // Smooth film-like highlight roll-off shoulder above 205 so bright skin never clips into flat white!
-      if (outR > 205) outR = 205 + (outR - 205) * 0.52;
-      if (outG > 205) outG = 205 + (outG - 205) * 0.52;
-      if (outB > 205) outB = 205 + (outB - 205) * 0.52;
-
-      dst[idx]     = outR;
-      dst[idx + 1] = outG;
-      dst[idx + 2] = outB;
-      dst[idx + 3] = 255;
+    // 1. Edge-Preserving Bilateral Skin Smoothing (preserves eyes, lashes, eyebrows, hair & lips!)
+    const diff = (Math.abs(r - br) + Math.abs(g - bg) + Math.abs(b - bb)) * 0.333333;
+    let w = 0;
+    if (diff < edgeThresh) {
+      const edgeKeep = 1 - diff * invThresh;
+      const isSkinTone = r > 42 && r > g * 0.88 && g > b * 0.75 && r - b > 5;
+      w = edgeKeep * (isSkinTone ? smoothSkin : smoothBg);
     }
+
+    let sr = r + (br - r) * w;
+    let sg = g + (bg - g) * w;
+    let sb = b + (bb - b) * w;
+
+    // 2. Smooth Midtone/Shadow Brightening Curve (lifts dim indoor faces without clipping whites)
+    sr = sr + lift * sr * (255 - sr) * inv255;
+    sg = sg + lift * sg * (255 - sg) * inv255;
+    sb = sb + lift * sb * (255 - sb) * inv255;
+
+    // 3. De-Yellowing Porcelain / Peach Complexion Color Balance
+    dst[i]     = floor + sr * rGain + rBias;
+    dst[i + 1] = floor + sg * gGain + gBias;
+    dst[i + 2] = floor + sb * bGain + bBias;
+    dst[i + 3] = 255;
   }
 
   outCtx.putImageData(outImg, 0, 0);
 
-  // 5. Airy Pearlescent Water-Glow Bloom
+  // 4. Optical Soft-Focus Fuji Glow Overlay
   if (preset.bloom > 0) {
     outCtx.save();
     outCtx.globalCompositeOperation = "screen";
     outCtx.globalAlpha = preset.bloom;
-    outCtx.drawImage(fineCanvas, 0, 0, W, H);
+    outCtx.drawImage(blurCanvas, 0, 0, W, H);
     outCtx.restore();
   }
 
@@ -2602,14 +2484,15 @@ function downloadInstaxCardPng(item) {
       sh = img.width / ta;
       sy = (img.height - sh) / 2;
     }
-    ctx.filter = "brightness(1.05) contrast(1.02)";
+    ctx.filter = "contrast(1.02) brightness(1.03)";
     ctx.drawImage(img, sx, sy, sw, sh, wx, wy, ww, wh);
     ctx.filter = "none";
 
-    // Pure luminous center flash sheen (zero dark corner vignette!)
-    const vig = ctx.createRadialGradient(wx + ww / 2, wy + wh * 0.42, 40, wx + ww / 2, wy + wh / 2, 380);
-    vig.addColorStop(0, "rgba(255,253,250,0.10)");
-    vig.addColorStop(1, "rgba(255,255,255,0)");
+    // Soft flattering flash lift + gentle edge vignette
+    const vig = ctx.createRadialGradient(wx + ww / 2, wy + wh * 0.42, 60, wx + ww / 2, wy + wh / 2, 410);
+    vig.addColorStop(0, "rgba(255,252,248,0.10)");
+    vig.addColorStop(0.62, "rgba(0,0,0,0)");
+    vig.addColorStop(1, "rgba(28,22,26,0.16)");
     ctx.fillStyle = vig;
     ctx.fillRect(wx, wy, ww, wh);
 
