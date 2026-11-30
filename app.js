@@ -611,6 +611,7 @@ function saveConfig() {
 document.addEventListener("DOMContentLoaded", () => {
   applyGiftViewMode(isPureGiftMode);
   applyConfigToDOM();
+  initMobileKeyboardHandler();
   initTicketTear();
   initParkNavigation();
   initCarouselScene();
@@ -621,6 +622,71 @@ document.addEventListener("DOMContentLoaded", () => {
   initFireworksScene();
   initModalAndCustomizer();
 });
+
+// Smooth Mobile Virtual Keyboard & WeChat WebView Viewport Adapter
+function initMobileKeyboardHandler() {
+  const isTextEntry = (el) =>
+    el &&
+    ((el.tagName === "INPUT" &&
+      el.type !== "range" &&
+      el.type !== "checkbox" &&
+      el.type !== "file") ||
+      el.tagName === "TEXTAREA");
+
+  let blurTimer = null;
+
+  const syncVisualViewport = () => {
+    if (window.innerWidth > 820) {
+      document.body.classList.remove("kb-open");
+      document.documentElement.style.removeProperty("--vvh");
+      return;
+    }
+    const vv = window.visualViewport;
+    if (vv) {
+      document.documentElement.style.setProperty("--vvh", `${Math.round(vv.height)}px`);
+      const keyboardLikelyOpen = window.innerHeight - vv.height > 130;
+      if (keyboardLikelyOpen || isTextEntry(document.activeElement)) {
+        document.body.classList.toggle("kb-open", keyboardLikelyOpen || isTextEntry(document.activeElement));
+      } else {
+        document.body.classList.remove("kb-open");
+      }
+    }
+  };
+
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", syncVisualViewport);
+  }
+
+  document.addEventListener("focusin", (e) => {
+    if (window.innerWidth > 820 || !isTextEntry(e.target)) return;
+    if (blurTimer) {
+      clearTimeout(blurTimer);
+      blurTimer = null;
+    }
+    document.body.classList.add("kb-open");
+    syncVisualViewport();
+    setTimeout(() => {
+      syncVisualViewport();
+      if (e.target.closest(".drawer-body")) {
+        e.target.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }, 220);
+  });
+
+  document.addEventListener("focusout", (e) => {
+    if (!isTextEntry(e.target)) return;
+    blurTimer = setTimeout(() => {
+      if (!isTextEntry(document.activeElement)) {
+        document.body.classList.remove("kb-open");
+        document.documentElement.style.removeProperty("--vvh");
+        // Fix iOS Safari / WeChat WebView stuck scroll offset after keyboard retracts
+        if (window.innerWidth <= 820) {
+          window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+        }
+      }
+    }, 120);
+  });
+}
 
 function applyGiftViewMode(pure) {
   isPureGiftMode = pure;
@@ -870,9 +936,13 @@ function goToParkScene(sceneName) {
   currentParkScene = sceneName;
   document.body.setAttribute("data-scene", sceneName);
 
+  let activeTabEl = null;
   document.querySelectorAll(".scene-tab").forEach((t) => {
-    t.classList.toggle("active", t.dataset.target === sceneName);
+    const isAct = t.dataset.target === sceneName;
+    t.classList.toggle("active", isAct);
+    if (isAct) activeTabEl = t;
   });
+  activeTabEl?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
   document.querySelectorAll(".park-scene").forEach((s) => {
     s.classList.toggle("active", s.id === `scene-${sceneName}`);
   });
@@ -3399,11 +3469,16 @@ function initFireworksScene() {
 
   const fireWish = (customText) => {
     const text = (customText ?? wishInput.value).trim() || "愿你岁岁常欢愉";
-    resizeSky();
-    const w = canvas.width, h = canvas.height;
-    launchRocket(w * (0.30 + Math.random() * 0.40), h * 0.24, "double_heart", text);
-    releaseSkyLantern(text);
-    if (!customText) wishInput.value = "";
+    if (!customText) {
+      wishInput.value = "";
+      wishInput.blur();
+    }
+    setTimeout(() => {
+      resizeSky();
+      const w = canvas.width, h = canvas.height;
+      launchRocket(w * (0.30 + Math.random() * 0.40), h * 0.24, "double_heart", text);
+      releaseSkyLantern(text);
+    }, 60);
   };
 
   launchBtn.addEventListener("click", () => fireWish());

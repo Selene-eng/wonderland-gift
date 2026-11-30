@@ -2,9 +2,9 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>奇妙游乐园 · 专属互动礼物 Wonderland Gift</title>
-  <link rel="stylesheet" href="./styles.css?v=20261201v8" />
+  <link rel="stylesheet" href="./styles.css?v=20261201v9" />
 </head>
 <body data-scene="ticket" data-view-mode="creator">
   <!-- Dreamy Ambient Sparkles & Watercolor Bokeh Layer -->
@@ -394,7 +394,7 @@
               <input type="file" id="uploadPolaroidInput" accept="image/*" multiple hidden />
             </label>
           </div>
-          <p class="scene-prompt" id="polaroidPrompt">相纸可在右侧桌面自由拖动摆拍，点击相纸可翻看背面或下载成片</p>
+          <p class="scene-prompt" id="polaroidPrompt">相纸可在桌面自由拖动摆拍，轻触相纸可翻看背面或下载成片</p>
         </div>
 
         <!-- Right: Interactive Scattered Instax Mini Photo Desk -->
@@ -443,7 +443,7 @@
           <span class="age-bar-label">寿星岁数/数字：</span>
           <div class="age-stepper">
             <button type="button" class="age-step-btn" id="ageMinusBtn" aria-label="减小年龄">−</button>
-            <input type="number" id="cakeAgeInput" min="1" max="999" value="18" aria-label="蜡烛年龄数字" />
+            <input type="number" id="cakeAgeInput" inputmode="numeric" enterkeyhint="done" min="1" max="999" value="18" aria-label="蜡烛年龄数字" />
             <button type="button" class="age-step-btn" id="agePlusBtn" aria-label="增加年龄">+</button>
           </div>
           <div class="candle-mode-switch">
@@ -567,8 +567,10 @@
       <div class="fireworks-wish-bar fw-overlay-ui">
         <p class="scene-prompt fw-prompt-text">✨ 自动巡演礼花绽放中 · 轻触天空任意处可连发绚丽礼花</p>
         <div class="wish-capsule-bar">
-          <input type="text" id="fireworkWishInput" maxlength="18" placeholder="写一句心愿升空绽放（如：愿我们岁岁常欢愉）" />
+          <input type="text" id="fireworkWishInput" enterkeyhint="send" autocomplete="off" maxlength="18" placeholder="写句心愿升空绽放（如：岁岁常欢愉）" />
           <button type="button" class="primary-pastel-btn" id="launchWishLanternBtn">✦ 发射心愿礼花</button>
+        </div>
+        <div class="fw-sub-controls">
           <button type="button" class="soft-action-pill" id="finaleShowBtn">🎆 全场齐放</button>
           <button type="button" class="soft-action-pill active-auto" id="toggleAutoFwBtn" title="自动连发背景烟花秀">自动巡演: 开</button>
         </div>
@@ -792,7 +794,7 @@
     </div>
   </aside>
 
-  <script src="./audio.js?v=20261201v8"></script>
-  <script src="./app.js?v=20261201v8"></script>
+  <script src="./audio.js?v=20261201v9"></script>
+  <script src="./app.js?v=20261201v9"></script>
 </body>
 </html>

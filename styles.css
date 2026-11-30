@@ -2063,7 +2063,12 @@ body[data-scene="cake"] .orb-3 {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 10px;
   padding: 0 6px;
+}
+.desk-topbar .subtle-link-btn {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .desk-topbar-label {
   font-size: 11.5px;
@@ -2809,13 +2814,24 @@ body[data-scene="cake"] .orb-3 {
 
 @media (max-width: 620px) {
   .scratch-grid {
-    grid-template-columns: 1fr;
-    max-width: 340px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    max-width: 420px;
   }
-  .selfie-monitor-card {
-    right: 50%;
-    transform: translateX(50%);
-    top: -155px;
+  .scratch-ticket {
+    padding: 9px 8px;
+    border-radius: 13px;
+  }
+  .scratch-well {
+    height: 98px;
+    padding: 8px 8px;
+  }
+  .scratch-prize-title {
+    font-size: 13.5px;
+  }
+  .scratch-prize-desc {
+    font-size: 11px;
+    line-height: 1.35;
   }
 }
 
@@ -2966,25 +2982,38 @@ body[data-scene="fireworks"] .pager-indicator {
 .wish-capsule-bar {
   display: flex;
   align-items: center;
-  gap: 7px;
-  background: rgba(255, 255, 255, 0.78);
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.86);
   backdrop-filter: blur(14px);
-  border: 1px solid rgba(230, 196, 214, 0.85);
-  padding: 5px 6px 5px 16px;
+  border: 1.5px solid rgba(230, 194, 212, 0.9);
+  padding: 6px 6px 6px 18px;
   border-radius: 999px;
   box-shadow: 0 10px 28px rgba(168, 124, 152, 0.14);
-  width: min(560px, 94vw);
-  flex-wrap: wrap;
+  width: min(460px, 92vw);
+  flex-wrap: nowrap;
 }
 
 .wish-capsule-bar input {
   flex: 1;
-  min-width: 160px;
+  min-width: 0;
   border: none;
   background: transparent;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--ink-primary);
-  padding: 5px 0;
+  padding: 6px 4px 6px 0;
+}
+.wish-capsule-bar .primary-pastel-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 9px 16px;
+}
+
+.fw-sub-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 .wish-capsule-bar input::placeholder {
   color: #ad93a0;
@@ -3193,19 +3222,388 @@ body[data-scene="fireworks"] .pager-indicator {
 }
 .drawer-footer-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-/* ==================== MOBILE NARROW SCREEN FIXES ==================== */
-@media (max-width: 820px) {
-  .gashapon-layout, .polaroid-layout {
-    grid-template-columns: 1fr;
-    gap: 20px;
+/* ==================== MOBILE & WECHAT WEBVIEW RESPONSIVE OVERHAUL ==================== */
+@media (hover: none), (pointer: coarse) {
+  .polaroid-del-btn {
+    opacity: 0.94;
+    transform: scale(1);
   }
-  .keepsake-slots { gap: 6px; }
-  .keepsake-art { width: 44px; height: 44px; }
-  .hide-sm { display: none; }
-  .voice-pill-group.vp-0 { left: 2%; top: 4%; }
-  .voice-pill-group.vp-1 { left: 2%; bottom: 20%; }
-  .voice-pill-group.vp-2 { right: 2%; top: 8%; }
-  .carousel-stage { min-height: 440px; padding-bottom: 56px; }
+}
+
+@media (max-width: 820px) {
+  /* Prevent iOS Safari / WeChat WebView auto-zoom on input focus (must be >= 16px!) */
+  input[type="text"],
+  input[type="number"],
+  textarea,
+  select,
+  .wish-capsule-bar input,
+  .passcode-input-row input,
+  .cfg-field input,
+  .cfg-field textarea,
+  .cfg-select {
+    font-size: 16px !important;
+  }
+
+  #screenPark {
+    min-height: 100dvh;
+    padding: 10px 12px calc(14px + env(safe-area-inset-bottom, 0px));
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  /* 2-Row Clean Mobile Header: Row 1 = [门票] ... [纯享] [定制礼物], Row 2 = Full-width scrollable 01..06 tabs */
+  .park-topbar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  #replayTicketBtn {
+    order: 1;
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+  .topbar-right {
+    order: 2;
+    margin-left: auto;
+    gap: 6px;
+  }
+  .topbar-right .pill-icon-btn {
+    padding: 6px 11px;
+    font-size: 12px;
+  }
+  .scene-tabs {
+    order: 3;
+    width: 100%;
+    padding: 4px;
+    gap: 4px;
+    justify-content: flex-start;
+    -webkit-overflow-scrolling: touch;
+  }
+  .scene-tab {
+    padding: 6px 12px;
+    font-size: 12.5px;
+    flex-shrink: 0;
+  }
+
+  .scene-header {
+    margin-bottom: 6px;
+    gap: 8px;
+  }
+  .scene-title-cn {
+    font-size: 21px;
+  }
+  .scene-title-en {
+    font-size: 12px;
+  }
+  .scene-prompt {
+    font-size: 12.5px;
+    padding: 0 6px;
+    line-height: 1.5;
+  }
+
+  /* ---------- 01 旋转木马: Unobstructed Carousel + Neat Stacked Voice Pills Below ---------- */
+  .carousel-stage {
+    flex-direction: column;
+    min-height: 0;
+    padding-bottom: 0;
+    gap: 8px;
+    width: 100%;
+  }
+  .carousel-box-wrap {
+    order: 1;
+    width: clamp(198px, 56vw, 248px);
+  }
+  .windup-key-btn {
+    width: 54px;
+    height: 42px;
+    right: 5%;
+    bottom: 9%;
+  }
+  .voice-bubbles-layer {
+    order: 2;
+    position: static;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    pointer-events: auto;
+  }
+  .carousel-stage.is-active .voice-bubbles-layer {
+    display: flex;
+  }
+  .voice-pill-group,
+  .voice-pill-group.vp-0,
+  .voice-pill-group.vp-1,
+  .voice-pill-group.vp-2 {
+    position: static !important;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: min(345px, 94vw);
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid rgba(230, 196, 208, 0.78);
+    border-radius: 999px;
+    padding: 4px 5px 4px 12px;
+    box-shadow: 0 4px 14px rgba(180, 132, 148, 0.1);
+  }
+  .vp-caption {
+    padding: 0;
+    font-size: 11.5px;
+    color: #8c6372;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .voice-pill {
+    padding: 5px 11px 5px 6px;
+    gap: 7px;
+    flex-shrink: 0;
+  }
+  .voice-transcript-pop {
+    order: 3;
+    position: static;
+    transform: none;
+    width: min(350px, 94vw);
+    padding: 11px 14px;
+    margin-top: 2px;
+  }
+  .carousel-footer {
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .melody-picker-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    justify-content: flex-start;
+    max-width: 94vw;
+    padding: 4px 8px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .melody-picker-bar::-webkit-scrollbar { display: none; }
+  .melody-picker-bar .skin-chip { flex-shrink: 0; }
+
+  /* ---------- 02 扭蛋机: Compact Machine + Crisp 4x3 Treasury on Single Screen ---------- */
+  .gashapon-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    margin-top: 0;
+  }
+  .gashapon-machine-col {
+    gap: 4px;
+    width: 100%;
+  }
+  .gashapon-wrap {
+    width: clamp(162px, 43vw, 202px);
+  }
+  .gashapon-knob {
+    min-width: 30px;
+    min-height: 30px;
+  }
+  .gashapon-board-col {
+    width: 100%;
+    max-width: 440px;
+  }
+  .keepsake-board {
+    min-height: 0;
+    padding: 12px 10px 10px;
+    border-radius: 14px;
+  }
+  .board-top-bar {
+    padding-bottom: 6px;
+  }
+  .board-label {
+    font-size: 9.5px;
+    letter-spacing: 0.05em;
+  }
+  .board-count {
+    font-size: 10.5px;
+    padding: 2px 8px;
+  }
+  .keepsake-slots.slots-12 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    margin: 8px 0;
+  }
+  .keepsake-slots.slots-12 .keepsake-item {
+    padding: 6px 2px 5px;
+    gap: 3px;
+    border-radius: 10px;
+  }
+  .keepsake-slots.slots-12 .keepsake-art {
+    width: 33px;
+    height: 33px;
+  }
+  .keepsake-slots.slots-12 .keepsake-name {
+    font-size: 10px;
+  }
+  .board-footnote {
+    font-size: 11px;
+  }
+
+  /* ---------- 03 拍立得: No Dead Gap, In-Bounds Selfie Monitor, Compact Photo Desk ---------- */
+  .polaroid-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+  }
+  .polaroid-camera-col {
+    gap: 7px;
+    width: 100%;
+  }
+  .camera-stage {
+    padding-bottom: 14px;
+  }
+  .camera-wrap {
+    width: clamp(156px, 41vw, 194px);
+  }
+  .selfie-monitor-card {
+    right: -72px;
+    top: 0;
+    width: 104px;
+    padding: 5px;
+    transform: none;
+  }
+  .eject-slot-zone {
+    top: 62%;
+    z-index: 26;
+  }
+  .ejecting-polaroid {
+    width: 90px;
+  }
+  .film-skin-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    justify-content: flex-start;
+    max-width: 94vw;
+    padding: 4px 8px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .film-skin-bar::-webkit-scrollbar { display: none; }
+  .film-skin-bar .skin-chip { flex-shrink: 0; }
+  .polaroid-controls {
+    gap: 6px;
+  }
+  .polaroid-controls .primary-pastel-btn,
+  .polaroid-controls .soft-action-pill {
+    padding: 7px 12px;
+    font-size: 12px;
+  }
+  .polaroid-wall-col {
+    width: 100%;
+    max-width: 440px;
+  }
+  .desk-topbar-label {
+    font-size: 11px;
+  }
+  .polaroid-wall {
+    min-height: 192px;
+    padding: 14px 10px;
+    gap: 12px;
+    border-radius: 16px;
+  }
+  .polaroid-card {
+    width: 96px;
+  }
+  .polaroid-del-btn {
+    opacity: 0.94;
+    transform: scale(1);
+  }
+
+  /* ---------- 04 庆祝蛋糕 & 06 烟花秀 Mobile Polish ---------- */
+  .cake-selector-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    justify-content: flex-start;
+    max-width: 94vw;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .cake-selector-bar::-webkit-scrollbar { display: none; }
+  .cake-wrap {
+    width: clamp(195px, 52vw, 240px);
+    margin-top: 2px;
+  }
+  .age-candle-bar {
+    border-radius: 16px;
+    padding: 6px 12px;
+    max-width: 94vw;
+  }
+  #cakeAgeInput {
+    height: 28px;
+  }
+
+  .fw-castle-stage {
+    width: clamp(205px, 56vw, 265px);
+  }
+  .fireworks-wish-bar {
+    gap: 8px;
+  }
+  .wish-capsule-bar {
+    width: min(420px, 94vw);
+    padding: 5px 5px 5px 15px;
+    gap: 8px;
+  }
+  .wish-capsule-bar .primary-pastel-btn {
+    padding: 8px 13px;
+    font-size: 12.5px;
+  }
+
+  /* ---------- SOFT KEYBOARD OPEN STATE (visualViewport Adaptive!) ---------- */
+  body.kb-open #screenPark,
+  body.kb-open #screenTicket,
+  body.kb-open .customizer-drawer {
+    height: var(--vvh, 100dvh);
+    min-height: 0;
+    max-height: var(--vvh, 100dvh);
+  }
+
+  body.kb-open[data-scene="fireworks"] .park-topbar,
+  body.kb-open[data-scene="fireworks"] .scene-header,
+  body.kb-open[data-scene="fireworks"] .fw-sub-controls,
+  body.kb-open[data-scene="fireworks"] .scene-pager {
+    display: none !important;
+  }
+
+  body.kb-open[data-scene="fireworks"] #scene-fireworks {
+    justify-content: center;
+    gap: 10px;
+    padding: 6px 0 16px;
+  }
+
+  body.kb-open[data-scene="fireworks"] .fw-castle-stage {
+    width: min(138px, 36vw);
+    margin: 0 auto;
+  }
+
+  body.kb-open[data-scene="fireworks"] .fireworks-wish-bar {
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  body.kb-open[data-scene="cake"] .park-topbar,
+  body.kb-open[data-scene="cake"] .cake-selector-bar,
+  body.kb-open[data-scene="cake"] .cake-mic-bar,
+  body.kb-open[data-scene="cake"] .scene-pager {
+    display: none !important;
+  }
+
+  body.kb-open[data-scene="cake"] .cake-wrap {
+    width: min(145px, 38vw);
+  }
+
+  body.kb-open[data-scene="ticket"] #screenTicket {
+    justify-content: flex-start;
+    padding-top: 12px;
+    padding-bottom: 18px;
+    overflow-y: auto;
+  }
 }
 
 @media (max-width: 540px) {
@@ -3216,5 +3614,15 @@ body[data-scene="fireworks"] .pager-indicator {
   .ticket-stub { width: 68px; padding: 9px 6px; }
   .stub-vertical { display: none; }
   .stub-cn { font-size: 12px; letter-spacing: 0.14em; }
-  .scene-tab { padding: 6px 10px; font-size: 12px; }
+  .melody-picker-bar .skin-bar-label,
+  .film-skin-bar .skin-bar-label {
+    display: none;
+  }
+  .customizer-drawer {
+    width: 100vw;
+  }
+  .cfg-row-2 {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
 }
