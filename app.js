@@ -150,35 +150,35 @@ const DEFAULT_POLAROIDS = [
   {
     src: "./assets/instax-dinner.jpg",
     skin: "classic",
-    caption: "热气腾腾的火锅之夜",
+    caption: "",
     date: "'26 · HOTPOT",
     backNote: "每一张拍立得，都是时间对我们的嘉许。热气腾腾的锅底对面坐着笑弯了眼的你，这就是我心里最幸福的人间烟火。"
   },
   {
     src: "./assets/instax-sparkler.jpg",
     skin: "confetti",
-    caption: "游乐园夜色与仙女棒",
+    caption: "",
     date: "'26 · SPARKLER",
     backNote: "身后是转个不停的旋转木马与摩天轮，手里是滋滋发光的仙女棒，希望我们不管几岁都能这样并肩傻笑！"
   },
   {
     src: "./assets/memory-1.jpg",
     skin: "classic",
-    caption: "暮色摩天轮与烟花",
+    caption: "",
     date: "'26 · TWILIGHT",
     backNote: "那天风很轻，烟花升起来的时候我偷偷看了一眼旁边的你——觉得再也没有比这一刻更接近童话的瞬间了。"
   },
   {
     src: "./assets/memory-2.jpg",
     skin: "sakura",
-    caption: "樱花树下的午后野餐",
+    caption: "",
     date: "'26 · SPRINGTIME",
     backNote: "把所有赶时间的焦虑都关在公园门外，和你分一块草莓蛋糕、看小猫打盹，连发呆都是甜的。"
   },
   {
     src: "./assets/memory-3.jpg",
     skin: "starry",
-    caption: "天台星光与热可可",
+    caption: "",
     date: "'26 · STARLIGHT",
     backNote: "我们聊过很多天马行空的以后，不管未来搬去哪座城市，天台永远留着属于我们的两杯热可可。"
   }
@@ -562,6 +562,7 @@ let filmSheetsLeft = FILM_PACK_SIZE;
 let nextPolaroidIdx = 0;
 let isTakingPhoto = false;
 let selectedFilmSkin = "classic";
+let selectedBeautyMode = "creamy";
 let selfieStream = null;
 let isSelfieActive = false;
 let currentFacingMode = "user";
@@ -579,12 +580,33 @@ const CANDLE_COLORS = ["#f5b6c8", "#9fd8e6", "#f7d494", "#c8b5ea", "#a8dfc2", "#
 let candlesSpec = [];
 let candlesLit = [];
 
+const LEGACY_AUTO_CAPTIONS = new Set([
+  "此刻的笑脸 · 镜头实拍",
+  "我们的合照",
+  "热气腾腾的火锅之夜",
+  "游乐园夜色与仙女棒",
+  "暮色摩天轮与烟花",
+  "樱花树下的午后野餐",
+  "天台星光与热可可"
+]);
+
+function stripLegacyPolaroidCaptions(list) {
+  if (!Array.isArray(list)) return list;
+  list.forEach((p) => {
+    if (p && LEGACY_AUTO_CAPTIONS.has(String(p.caption || "").trim())) {
+      p.caption = "";
+    }
+  });
+  return list;
+}
+
 function loadConfig() {
   try {
     // Allow standalone exported gift HTML to inject window.__WONDERLAND_GIFT_CONFIG__!
     if (window.__WONDERLAND_GIFT_CONFIG__) {
       const injected = Object.assign(getDefaultConfig(), window.__WONDERLAND_GIFT_CONFIG__);
       injected.gashaponItems = ensureTwelveGashapon(injected.gashaponItems);
+      stripLegacyPolaroidCaptions(injected.polaroids);
       return injected;
     }
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -593,6 +615,7 @@ function loadConfig() {
     const def = getDefaultConfig();
     const merged = Object.assign(def, parsed);
     merged.gashaponItems = ensureTwelveGashapon(merged.gashaponItems);
+    stripLegacyPolaroidCaptions(merged.polaroids);
     return merged;
   } catch {
     return getDefaultConfig();
@@ -1577,21 +1600,245 @@ function openKeepsakeModal(idx) {
   }
 }
 
-// ==================== SCENE C: FUJIFILM INSTAX MINI + LIVE SELFIE + DOODLE + EXPORT ====================
+// ==================== SCENE C: FUJIFILM INSTAX MINI + PORTRAIT BEAUTIFIER + LIVE SELFIE + DOODLE ====================
+const BEAUTY_PRESETS = {
+  creamy: {
+    label: "✨ 奶油冷白",
+    smoothSkin: 0.68,
+    smoothBg: 0.18,
+    edgeThresh: 32,
+    lift: 0.34,
+    rGain: 1.036,
+    gGain: 1.006,
+    bGain: 1.068,
+    rBias: 2,
+    gBias: 0,
+    bBias: 5,
+    floor: 0,
+    bloom: 0.13
+  },
+  peach: {
+    label: "🌸 蜜桃粉嫩",
+    smoothSkin: 0.68,
+    smoothBg: 0.18,
+    edgeThresh: 32,
+    lift: 0.31,
+    rGain: 1.058,
+    gGain: 0.996,
+    bGain: 1.034,
+    rBias: 4,
+    gBias: 0,
+    bBias: 3,
+    floor: 0,
+    bloom: 0.14
+  },
+  clear: {
+    label: "🥛 水光清透",
+    smoothSkin: 0.48,
+    smoothBg: 0.12,
+    edgeThresh: 28,
+    lift: 0.23,
+    rGain: 1.022,
+    gGain: 1.016,
+    bGain: 1.042,
+    rBias: 1,
+    gBias: 1,
+    bBias: 3,
+    floor: 0,
+    bloom: 0.08
+  },
+  ccd: {
+    label: "🎞️ 富士胶片",
+    smoothSkin: 0.56,
+    smoothBg: 0.16,
+    edgeThresh: 30,
+    lift: 0.27,
+    rGain: 1.028,
+    gGain: 1.022,
+    bGain: 1.036,
+    rBias: 2,
+    gBias: 2,
+    bBias: 3,
+    floor: 7,
+    bloom: 0.12
+  },
+  natural: {
+    label: "🌿 原图",
+    isNatural: true
+  }
+};
+
+function cropSourceToInstaxCanvas(sourceEl, srcW, srcH, mirrorX = false) {
+  const cw = 552, ch = 744; // 46:62 Instax Mini portrait window
+  const cv = document.createElement("canvas");
+  cv.width = cw;
+  cv.height = ch;
+  const ctx = cv.getContext("2d", { willReadFrequently: true });
+
+  const targetAspect = cw / ch;
+  let sx = 0, sy = 0, sw = srcW, sh = srcH;
+  if (srcW / srcH > targetAspect) {
+    sw = srcH * targetAspect;
+    sx = (srcW - sw) / 2;
+  } else {
+    sh = srcW / targetAspect;
+    sy = (srcH - sh) / 2;
+  }
+
+  ctx.save();
+  if (mirrorX) {
+    ctx.translate(cw, 0);
+    ctx.scale(-1, 1);
+  }
+  ctx.drawImage(sourceEl, sx, sy, sw, sh, 0, 0, cw, ch);
+  ctx.restore();
+  return cv;
+}
+
+// Cross-Browser (100% iOS Safari & WeChat WebKit Compatible!) Edge-Preserving Skin Smoothing & Tone Beautifier
+function applyPortraitBeautyToCanvas(rawCanvas, modeKey = "creamy") {
+  const preset = BEAUTY_PRESETS[modeKey] || BEAUTY_PRESETS.creamy;
+  if (preset.isNatural) {
+    return rawCanvas.toDataURL("image/jpeg", 0.92);
+  }
+
+  const W = rawCanvas.width;
+  const H = rawCanvas.height;
+  const rawCtx = rawCanvas.getContext("2d", { willReadFrequently: true });
+
+  // Hardware-accelerated multi-stage pyramid blur (works on all iOS WebKit / WeChat versions without ctx.filter!)
+  const mid1 = document.createElement("canvas");
+  mid1.width = 138;
+  mid1.height = 186;
+  const m1Ctx = mid1.getContext("2d");
+  m1Ctx.imageSmoothingEnabled = true;
+  m1Ctx.imageSmoothingQuality = "high";
+  m1Ctx.drawImage(rawCanvas, 0, 0, mid1.width, mid1.height);
+
+  const mid2 = document.createElement("canvas");
+  mid2.width = 56;
+  mid2.height = 75;
+  const m2Ctx = mid2.getContext("2d");
+  m2Ctx.imageSmoothingEnabled = true;
+  m2Ctx.imageSmoothingQuality = "high";
+  m2Ctx.drawImage(mid1, 0, 0, mid2.width, mid2.height);
+
+  m1Ctx.clearRect(0, 0, mid1.width, mid1.height);
+  m1Ctx.drawImage(mid2, 0, 0, mid1.width, mid1.height);
+
+  const blurCanvas = document.createElement("canvas");
+  blurCanvas.width = W;
+  blurCanvas.height = H;
+  const bCtx = blurCanvas.getContext("2d", { willReadFrequently: true });
+  bCtx.imageSmoothingEnabled = true;
+  bCtx.imageSmoothingQuality = "high";
+  bCtx.drawImage(mid1, 0, 0, W, H);
+
+  const origImg = rawCtx.getImageData(0, 0, W, H);
+  const blurImg = bCtx.getImageData(0, 0, W, H);
+  const od = origImg.data;
+  const bd = blurImg.data;
+
+  const outCanvas = document.createElement("canvas");
+  outCanvas.width = W;
+  outCanvas.height = H;
+  const outCtx = outCanvas.getContext("2d");
+  const outImg = outCtx.createImageData(W, H);
+  const dst = outImg.data;
+
+  const { smoothSkin, smoothBg, edgeThresh, lift, rGain, gGain, bGain, rBias, gBias, bBias, floor } = preset;
+  const invThresh = 1 / edgeThresh;
+  const inv255 = 1 / 255;
+
+  for (let i = 0, len = od.length; i < len; i += 4) {
+    const r = od[i];
+    const g = od[i + 1];
+    const b = od[i + 2];
+    const br = bd[i];
+    const bg = bd[i + 1];
+    const bb = bd[i + 2];
+
+    // 1. Edge-Preserving Bilateral Skin Smoothing (preserves eyes, lashes, eyebrows, hair & lips!)
+    const diff = (Math.abs(r - br) + Math.abs(g - bg) + Math.abs(b - bb)) * 0.333333;
+    let w = 0;
+    if (diff < edgeThresh) {
+      const edgeKeep = 1 - diff * invThresh;
+      const isSkinTone = r > 42 && r > g * 0.88 && g > b * 0.75 && r - b > 5;
+      w = edgeKeep * (isSkinTone ? smoothSkin : smoothBg);
+    }
+
+    let sr = r + (br - r) * w;
+    let sg = g + (bg - g) * w;
+    let sb = b + (bb - b) * w;
+
+    // 2. Smooth Midtone/Shadow Brightening Curve (lifts dim indoor faces without clipping whites)
+    sr = sr + lift * sr * (255 - sr) * inv255;
+    sg = sg + lift * sg * (255 - sg) * inv255;
+    sb = sb + lift * sb * (255 - sb) * inv255;
+
+    // 3. De-Yellowing Porcelain / Peach Complexion Color Balance
+    dst[i]     = floor + sr * rGain + rBias;
+    dst[i + 1] = floor + sg * gGain + gBias;
+    dst[i + 2] = floor + sb * bGain + bBias;
+    dst[i + 3] = 255;
+  }
+
+  outCtx.putImageData(outImg, 0, 0);
+
+  // 4. Optical Soft-Focus Fuji Glow Overlay
+  if (preset.bloom > 0) {
+    outCtx.save();
+    outCtx.globalCompositeOperation = "screen";
+    outCtx.globalAlpha = preset.bloom;
+    outCtx.drawImage(blurCanvas, 0, 0, W, H);
+    outCtx.restore();
+  }
+
+  return outCanvas.toDataURL("image/jpeg", 0.92);
+}
+
+function beautifyImageUrlAsync(sourceUrl, modeKey) {
+  return new Promise((resolve) => {
+    const im = new Image();
+    im.crossOrigin = "anonymous";
+    im.onload = () => {
+      try {
+        const rawCv = cropSourceToInstaxCanvas(im, im.naturalWidth || im.width, im.naturalHeight || im.height, false);
+        resolve({
+          rawSrc: rawCv.toDataURL("image/jpeg", 0.91),
+          beautifiedSrc: applyPortraitBeautyToCanvas(rawCv, modeKey)
+        });
+      } catch {
+        resolve({ rawSrc: sourceUrl, beautifiedSrc: sourceUrl });
+      }
+    };
+    im.onerror = () => resolve({ rawSrc: sourceUrl, beautifiedSrc: sourceUrl });
+    im.src = sourceUrl;
+  });
+}
+
+function syncLiveVideoBeautyAttr() {
+  const lensVideo = document.getElementById("cameraLensVideo");
+  const monVideo = document.getElementById("selfieMonitorVideo");
+  if (lensVideo) lensVideo.setAttribute("data-beauty", selectedBeautyMode);
+  if (monVideo) monVideo.setAttribute("data-beauty", selectedBeautyMode);
+}
+
 function renderInstaxFrameHTML(item, skinOverride, isDeveloping = false) {
   const skin = skinOverride || item.skin || selectedFilmSkin || "classic";
+  const cleanCap = String(item.caption || "").trim();
   const doodleImg = item.doodleDataUrl
     ? `<img src="${item.doodleDataUrl}" alt="" class="instax-doodle-layer" draggable="false" />`
     : "";
   return `
     <div class="instax-mini-frame ${isDeveloping ? "instax-developing" : ""}" data-skin="${escapeHtml(skin)}">
       <div class="instax-window">
-        <img src="${item.src}" alt="${escapeHtml(item.caption)}" draggable="false" />
+        <img src="${item.src}" alt="" draggable="false" />
         <div class="instax-chem-veil"></div>
       </div>
       <div class="instax-chin">
         <div class="instax-seam"></div>
-        <p class="instax-caption">${escapeHtml(item.caption)}</p>
+        ${cleanCap ? `<p class="instax-caption">${escapeHtml(cleanCap)}</p>` : ""}
       </div>
       ${doodleImg}
     </div>
@@ -1614,6 +1861,7 @@ async function openCameraStream(facingMode) {
   const isUser = facingMode !== "environment";
   lensVideo.style.transform = isUser ? "scaleX(-1)" : "none";
   monVideo.classList.toggle("mirrored", isUser);
+  syncLiveVideoBeautyAttr();
   await Promise.allSettled([lensVideo.play(), monVideo.play()]);
 }
 
@@ -1624,11 +1872,22 @@ function initPolaroidScene() {
   const flipCamBtn = document.getElementById("flipCameraFacingBtn");
   const uploadInput = document.getElementById("uploadPolaroidInput");
 
-  // Film Skin Selector Chips
-  document.querySelectorAll(".skin-chip").forEach((chip) => {
+  // Film Skin Selector Chips (scoped to #filmSkinBar)
+  document.querySelectorAll("#filmSkinBar .skin-chip").forEach((chip) => {
     chip.addEventListener("click", () => {
       selectedFilmSkin = chip.dataset.skin || "classic";
-      document.querySelectorAll(".skin-chip").forEach((c) => c.classList.toggle("active", c === chip));
+      document.querySelectorAll("#filmSkinBar .skin-chip").forEach((c) => c.classList.toggle("active", c === chip));
+    });
+  });
+
+  // Beauty Filter Selector Chips (applies to live preview, live capture & uploaded photos!)
+  document.querySelectorAll("#beautyFilterBar .beauty-chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      selectedBeautyMode = chip.dataset.beauty || "creamy";
+      document.querySelectorAll("#beautyFilterBar .beauty-chip").forEach((c) =>
+        c.classList.toggle("active", c === chip)
+      );
+      syncLiveVideoBeautyAttr();
     });
   });
 
@@ -1669,38 +1928,26 @@ function initPolaroidScene() {
   const captureLiveSelfieItem = () => {
     const video = document.getElementById("selfieMonitorVideo") || document.getElementById("cameraLensVideo");
     if (!video || !video.videoWidth) return null;
-    const cw = 552, ch = 744; // 46:62 Instax portrait ratio
-    const cv = document.createElement("canvas");
-    cv.width = cw;
-    cv.height = ch;
-    const cctx = cv.getContext("2d");
 
-    const vw = video.videoWidth, vh = video.videoHeight;
-    const targetAspect = cw / ch;
-    let sx = 0, sy = 0, sw = vw, sh = vh;
-    if (vw / vh > targetAspect) {
-      sw = vh * targetAspect;
-      sx = (vw - sw) / 2;
-    } else {
-      sh = vw / targetAspect;
-      sy = (vh - sh) / 2;
-    }
-    cctx.save();
-    if (currentFacingMode !== "environment") {
-      cctx.translate(cw, 0);
-      cctx.scale(-1, 1);
-    }
-    cctx.drawImage(video, sx, sy, sw, sh, 0, 0, cw, ch);
-    cctx.restore();
+    const rawCv = cropSourceToInstaxCanvas(
+      video,
+      video.videoWidth,
+      video.videoHeight,
+      currentFacingMode !== "environment"
+    );
+    const rawDataUrl = rawCv.toDataURL("image/jpeg", 0.91);
+    const beautifiedDataUrl = applyPortraitBeautyToCanvas(rawCv, selectedBeautyMode);
 
     const now = new Date();
     const dateStamp = `'${String(now.getFullYear()).slice(-2)} ${String(now.getMonth() + 1).padStart(2, "0")} ${String(now.getDate()).padStart(2, "0")}`;
     return {
-      src: cv.toDataURL("image/jpeg", 0.9),
+      src: beautifiedDataUrl,
+      rawSrc: rawDataUrl,
+      beauty: selectedBeautyMode,
       skin: selectedFilmSkin,
-      caption: "此刻的笑脸 · 镜头实拍",
+      caption: "",
       date: dateStamp,
-      backNote: "在奇妙游乐园拍立得镜头前定格下的真实笑脸 ✨"
+      backNote: "在奇妙游乐园拍立得镜头前定格下的美好瞬间 ✨"
     };
   };
 
@@ -1722,15 +1969,15 @@ function initPolaroidScene() {
     updateDeskToolbar();
   });
 
-  const executeShutterFire = () => {
+  const executeShutterFire = async (forcedItem = null) => {
     if (filmSheetsLeft <= 0) {
       reloadFilmPack();
       return;
     }
 
-    let item = null;
+    let item = forcedItem;
 
-    if (isSelfieActive) {
+    if (!item && isSelfieActive) {
       item = captureLiveSelfieItem();
       if (item) {
         config.polaroids.unshift(item);
@@ -1744,6 +1991,13 @@ function initPolaroidScene() {
       const baseItem = config.polaroids[photoIdx];
       const chosenSkin = selectedFilmSkin !== "classic" ? selectedFilmSkin : (baseItem.skin || "classic");
       item = Object.assign({}, baseItem, { skin: chosenSkin });
+      // Apply active beauty filter to preset/saved photos too if not yet processed for this mode!
+      if (selectedBeautyMode !== "natural" && item.beauty !== selectedBeautyMode) {
+        const res = await beautifyImageUrlAsync(item.rawSrc || item.src, selectedBeautyMode);
+        item.rawSrc = res.rawSrc;
+        item.src = res.beautifiedSrc;
+        item.beauty = selectedBeautyMode;
+      }
       nextPolaroidIdx++;
     }
 
@@ -1818,19 +2072,22 @@ function initPolaroidScene() {
     if (!files.length) return;
     files.forEach((file, i) => {
       const reader = new FileReader();
-      reader.onload = () => {
-        const cleanTitle = file.name.replace(/\.[^.]+$/, "").slice(0, 12) || "我们的合照";
-        config.polaroids.unshift({
-          src: reader.result,
+      reader.onload = async () => {
+        const res = await beautifyImageUrlAsync(reader.result, selectedBeautyMode);
+        const uploadedItem = {
+          src: res.beautifiedSrc,
+          rawSrc: res.rawSrc,
+          beauty: selectedBeautyMode,
           skin: selectedFilmSkin,
-          caption: cleanTitle,
+          caption: "",
           date: "'26 · INSTAX",
           backNote: "每一张拍立得，都是时间对我们的嘉许 ♥"
-        });
-        nextPolaroidIdx = 0;
+        };
+        config.polaroids.unshift(uploadedItem);
+        nextPolaroidIdx = 1;
         saveConfig();
         updateFilmCounter();
-        if (i === 0) executeShutterFire();
+        if (i === 0) executeShutterFire(uploadedItem);
       };
       reader.readAsDataURL(file);
     });
@@ -1993,8 +2250,19 @@ function appendPolaroidToWall(item) {
 
 function openPolaroidFlipModal(item, deskCardEl = null) {
   window.wonderlandAudio.playBellNote(659.25, 0.65, 0.09);
+  const curBeauty = item.beauty || "creamy";
+  const beautyChipsHtml = Object.entries(BEAUTY_PRESETS)
+    .map(
+      ([k, v]) =>
+        `<button type="button" class="beauty-chip ${curBeauty === k ? "active" : ""}" data-modal-beauty="${k}">${v.label}</button>`
+    )
+    .join("");
+
   showDetailModal(`
-    <span class="zoom-badge">FUJIFILM INSTAX MINI · 轻触相纸翻面或用马克笔签绘</span>
+    <span class="zoom-badge" style="max-width:calc(100% - 52px);">✦ 随时切换美颜 · 轻触相纸翻看背面</span>
+    <div class="modal-beauty-bar" id="modalBeautyBar">
+      ${beautyChipsHtml}
+    </div>
     <div class="doodle-toolbar" id="doodleToolbar" hidden>
       <span style="font-size:11px;color:#8c6a76;">马克笔：</span>
       <button type="button" class="doodle-swatch active" data-ink="#362e34" style="background:#362e34;" title="炭黑签字笔"></button>
@@ -2035,6 +2303,24 @@ function openPolaroidFlipModal(item, deskCardEl = null) {
   const dCanvas = document.getElementById("instaxDoodleCanvas");
   const dCtx = dCanvas.getContext("2d");
   const dlBtn = document.getElementById("downloadInstaxBtn");
+
+  // Live Beauty Filter Switcher inside Modal (re-beautifies from rawSrc losslessly!)
+  document.querySelectorAll("#modalBeautyBar [data-modal-beauty]").forEach((bChip) => {
+    bChip.addEventListener("click", async () => {
+      const nextMode = bChip.dataset.modalBeauty || "creamy";
+      document.querySelectorAll("#modalBeautyBar [data-modal-beauty]").forEach((c) =>
+        c.classList.toggle("active", c === bChip)
+      );
+      const res = await beautifyImageUrlAsync(item.rawSrc || item.src, nextMode);
+      item.rawSrc = res.rawSrc;
+      item.src = res.beautifiedSrc;
+      item.beauty = nextMode;
+      const modalPhotoImg = scene.querySelector(".instax-window img");
+      if (modalPhotoImg) modalPhotoImg.src = item.src;
+      if (deskCardEl && deskCardEl._refreshInner) deskCardEl._refreshInner();
+      saveConfig();
+    });
+  });
 
   // Hide static doodle img inside modal front since live canvas renders it interactively
   const staticDoodle = scene.querySelector(".instax-doodle-layer");
@@ -2198,25 +2484,25 @@ function downloadInstaxCardPng(item) {
       sh = img.width / ta;
       sy = (img.height - sh) / 2;
     }
-    ctx.filter = "contrast(1.13) saturate(0.92) brightness(1.02) sepia(0.06)";
+    ctx.filter = "contrast(1.02) brightness(1.03)";
     ctx.drawImage(img, sx, sy, sw, sh, wx, wy, ww, wh);
     ctx.filter = "none";
 
-    // Direct flash vignette overlay
-    const vig = ctx.createRadialGradient(wx + ww / 2, wy + wh * 0.42, 40, wx + ww / 2, wy + wh / 2, 390);
-    vig.addColorStop(0, "rgba(255,252,242,0.12)");
-    vig.addColorStop(0.5, "rgba(0,0,0,0)");
-    vig.addColorStop(1, "rgba(10,18,18,0.44)");
+    // Soft flattering flash lift + gentle edge vignette
+    const vig = ctx.createRadialGradient(wx + ww / 2, wy + wh * 0.42, 60, wx + ww / 2, wy + wh / 2, 410);
+    vig.addColorStop(0, "rgba(255,252,248,0.10)");
+    vig.addColorStop(0.62, "rgba(0,0,0,0)");
+    vig.addColorStop(1, "rgba(28,22,26,0.16)");
     ctx.fillStyle = vig;
     ctx.fillRect(wx, wy, ww, wh);
 
-    // Recessed inner shadow border
-    ctx.strokeStyle = "rgba(15,12,16,0.45)";
-    ctx.lineWidth = 4;
+    // Subtle recessed inner window border
+    ctx.strokeStyle = "rgba(25,20,24,0.28)";
+    ctx.lineWidth = 3;
     ctx.strokeRect(wx, wy, ww, wh);
     ctx.restore();
 
-    // 3. Chemical-pod seam & Handwritten Caption on Wide Bottom Chin
+    // 3. Chemical-pod seam & Pure Blank Fujifilm Instax Bottom Chin (only draw text if user explicitly set one!)
     ctx.strokeStyle = skin === "starry" ? "rgba(255,255,255,0.12)" : "rgba(80,70,64,0.09)";
     ctx.lineWidth = 1.5;
     ctx.beginPath();
@@ -2224,19 +2510,18 @@ function downloadInstaxCardPng(item) {
     ctx.lineTo(W, wy + wh + 14);
     ctx.stroke();
 
-    ctx.fillStyle = skin === "starry" ? "#f8eef4" : "#594a50";
-    ctx.font = '24px "Songti SC", "Kaiti SC", Georgia, serif';
-    ctx.textAlign = "center";
-    ctx.fillText(item.caption || "", W / 2, wy + wh + 96);
-
-    ctx.fillStyle = skin === "starry" ? "rgba(255,240,248,0.55)" : "rgba(140,120,126,0.75)";
-    ctx.font = '15px "Courier New", monospace';
-    ctx.fillText(item.date || "WONDERLAND INSTAX", W / 2, wy + wh + 132);
+    const cleanCap = String(item.caption || "").trim();
+    if (cleanCap) {
+      ctx.fillStyle = skin === "starry" ? "#f8eef4" : "#594a50";
+      ctx.font = '24px "Songti SC", "Kaiti SC", Georgia, serif';
+      ctx.textAlign = "center";
+      ctx.fillText(cleanCap, W / 2, wy + wh + 106);
+    }
 
     const triggerDownload = () => {
       const a = document.createElement("a");
       a.href = cv.toDataURL("image/png");
-      a.download = `instax-${(item.caption || "memory").replace(/\s+/g, "-")}.png`;
+      a.download = `instax-${(cleanCap || "photo").replace(/\s+/g, "-")}.png`;
       a.click();
     };
 
@@ -3934,8 +4219,8 @@ function populateCustomizerForm() {
     div.className = "cfg-mini-card";
     div.innerHTML = `
       <label class="cfg-field">
-        <span>照片 ${idx + 1} 正面标题</span>
-        <input type="text" data-pol-cap="${idx}" value="${escapeHtml(p.caption)}" />
+        <span>照片 ${idx + 1} 正面留白手写字（留空即纯白相纸）</span>
+        <input type="text" data-pol-cap="${idx}" placeholder="默认留空还原真实富士相纸…" value="${escapeHtml(p.caption)}" />
       </label>
       <label class="cfg-field">
         <span>相纸背面手写悄悄话</span>

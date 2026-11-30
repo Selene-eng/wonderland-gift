@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>奇妙游乐园 · 专属互动礼物 Wonderland Gift</title>
-  <link rel="stylesheet" href="./styles.css?v=20261201v9" />
+  <link rel="stylesheet" href="./styles.css?v=20261201v10" />
 </head>
 <body data-scene="ticket" data-view-mode="creator">
   <!-- Dreamy Ambient Sparkles & Watercolor Bokeh Layer -->
@@ -372,13 +372,23 @@
             <div class="eject-slot-zone" id="ejectSlotZone"></div>
           </div>
 
-          <!-- Switchable Instax Mini Film Frame Skins (Classic White, Confetti Sprinkles, Sakura, Polka) -->
-          <div class="film-skin-bar" aria-label="选择拍立得相纸花色">
+          <!-- Switchable Instax Mini Film Frame Skins (Classic White, Confetti Sprinkles, Sakura, Starry) -->
+          <div class="film-skin-bar" id="filmSkinBar" aria-label="选择拍立得相纸花色">
             <span class="skin-bar-label">相纸款式：</span>
             <button type="button" class="skin-chip active" data-skin="classic" title="经典象牙原白相纸">经典原白</button>
             <button type="button" class="skin-chip" data-skin="confetti" title="彩色糖果碎屑边框相纸">彩色糖针</button>
             <button type="button" class="skin-chip" data-skin="sakura" title="樱花粉雾渐变相纸">樱花粉雾</button>
             <button type="button" class="skin-chip" data-skin="starry" title="星夜蓝紫相纸">星夜微光</button>
+          </div>
+
+          <!-- Portrait Beauty & Film Tone Filter Bar (applies to BOTH Live Selfie & Uploaded Photos!) -->
+          <div class="film-skin-bar beauty-filter-bar" id="beautyFilterBar" aria-label="选择拍立得人像美颜滤镜">
+            <span class="skin-bar-label">美颜滤镜：</span>
+            <button type="button" class="beauty-chip active" data-beauty="creamy" title="磨皮柔焦 + 去黄提亮奶油冷白皮">✨ 奶油冷白</button>
+            <button type="button" class="beauty-chip" data-beauty="peach" title="磨皮柔焦 + 元气粉嫩蜜桃腮红感">🌸 蜜桃粉嫩</button>
+            <button type="button" class="beauty-chip" data-beauty="clear" title="自然轻磨皮 + 清透水光好气色">🥛 水光清透</button>
+            <button type="button" class="beauty-chip" data-beauty="ccd" title="柔肤 + 富士CCD闪光灯胶片感">🎞️ 富士胶片</button>
+            <button type="button" class="beauty-chip" data-beauty="natural" title="不磨皮原图直出">🌿 原图</button>
           </div>
 
           <div class="polaroid-Status-row" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;">
@@ -794,7 +804,7 @@
     </div>
   </aside>
 
-  <script src="./audio.js?v=20261201v9"></script>
-  <script src="./app.js?v=20261201v9"></script>
+  <script src="./audio.js?v=20261201v10"></script>
+  <script src="./app.js?v=20261201v10"></script>
 </body>
 </html>

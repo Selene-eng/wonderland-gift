@@ -1658,11 +1658,32 @@ body[data-scene="cake"] .orb-3 {
   z-index: 7;
 }
 .lens-live-wrap[hidden] { display: none; }
-.lens-live-wrap video {
+.lens-live-wrap video,
+.monitor-screen video {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  filter: brightness(1.13) contrast(0.95) saturate(1.06);
+  transition: filter 0.25s ease;
+}
+.lens-live-wrap video {
   transform: scaleX(-1); /* natural selfie mirror */
+}
+.lens-live-wrap video[data-beauty="peach"],
+.monitor-screen video[data-beauty="peach"] {
+  filter: brightness(1.13) contrast(0.95) saturate(1.14) hue-rotate(-3deg);
+}
+.lens-live-wrap video[data-beauty="clear"],
+.monitor-screen video[data-beauty="clear"] {
+  filter: brightness(1.09) contrast(0.99) saturate(1.05);
+}
+.lens-live-wrap video[data-beauty="ccd"],
+.monitor-screen video[data-beauty="ccd"] {
+  filter: brightness(1.11) contrast(0.96) saturate(1.02) sepia(0.04);
+}
+.lens-live-wrap video[data-beauty="natural"],
+.monitor-screen video[data-beauty="natural"] {
+  filter: none;
 }
 
 /* Pop-up Clear Instax Viewfinder Monitor with 3-2-1 Countdown & Camera Flip */
@@ -1688,10 +1709,14 @@ body[data-scene="cake"] .orb-3 {
   overflow: hidden;
   background: #1d1a20;
 }
-.monitor-screen video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+/* Soft portrait ring-light glow inside live beauty viewfinder */
+.monitor-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 42%, rgba(255, 245, 248, 0.14) 0%, transparent 72%);
+  box-shadow: inset 0 0 10px rgba(255, 224, 236, 0.22);
 }
 .monitor-screen video.mirrored {
   transform: scaleX(-1);
@@ -1826,7 +1851,8 @@ body[data-scene="cake"] .orb-3 {
   font-size: 11px;
   color: #967882;
 }
-.skin-chip {
+.skin-chip,
+.beauty-chip {
   border: 1px solid transparent;
   background: transparent;
   font-size: 11px;
@@ -1835,13 +1861,39 @@ body[data-scene="cake"] .orb-3 {
   border-radius: 99px;
   cursor: pointer;
   transition: all 0.2s;
+  flex-shrink: 0;
 }
-.skin-chip:hover { background: rgba(245, 224, 232, 0.5); }
+.skin-chip:hover,
+.beauty-chip:hover { background: rgba(245, 224, 232, 0.5); }
 .skin-chip.active {
   background: #ecc0cd;
   color: #fff;
   font-weight: 600;
 }
+.beauty-chip.active {
+  background: linear-gradient(135deg, #f3b8ca 0%, #df8ba4 100%);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(223, 139, 164, 0.28);
+}
+
+.modal-beauty-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  margin: 0 auto 10px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(253, 243, 247, 0.85);
+  border: 1px solid rgba(228, 196, 208, 0.78);
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.modal-beauty-bar::-webkit-scrollbar { display: none; }
 
 .film-counter-pill {
   font-size: 11.5px;
@@ -1905,16 +1957,16 @@ body[data-scene="cake"] .orb-3 {
     0 0 0 0.8px rgba(35, 30, 32, 0.22);
 }
 
-/* Fuji Instax Analog Emulsion Color Curve */
+/* Creamy Luminous Fuji Portrait Curve (flattering fair skin, zero muddy sepia or harsh shadows!) */
 .instax-window img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
-  filter: contrast(1.13) saturate(0.92) brightness(1.02) sepia(0.06);
+  filter: contrast(1.02) brightness(1.03);
 }
 
-/* Direct Xenon Flash Center Lift + Deep Analog Edge Vignette */
+/* Soft Xenon Flash Center Lift + Gentle Airy Edge Vignette */
 .instax-window::before {
   content: "";
   position: absolute;
@@ -1922,8 +1974,7 @@ body[data-scene="cake"] .orb-3 {
   z-index: 2;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at 50% 42%, rgba(255, 252, 242, 0.15) 0%, rgba(255, 248, 236, 0) 46%, rgba(10, 18, 18, 0.46) 100%),
-    linear-gradient(180deg, rgba(20, 48, 44, 0.08) 0%, rgba(42, 24, 18, 0.08) 100%);
+    radial-gradient(ellipse at 50% 42%, rgba(255, 252, 248, 0.14) 0%, rgba(255, 248, 244, 0) 58%, rgba(28, 22, 26, 0.15) 100%);
 }
 
 /* Glossy Plastic Specular Reflection Sheen + Fine Silver-Halide Film Grain */
