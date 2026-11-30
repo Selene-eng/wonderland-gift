@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>奇妙游乐园 · 专属互动礼物 Wonderland Gift</title>
+  <link rel="stylesheet" href="./styles.css?v=20261201v8" />
+</head>
+<body data-scene="ticket" data-view-mode="creator">
+  <!-- Dreamy Ambient Sparkles & Watercolor Bokeh Layer -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="bokeh b1"></div>
+    <div class="bokeh b2"></div>
+    <div class="bokeh b3"></div>
+    <div class="pastel-orb orb-1"></div>
+    <div class="pastel-orb orb-2"></div>
+    <div class="pastel-orb orb-3"></div>
+    <span class="sparkle s1">✦</span>
+    <span class="sparkle s2">✦</span>
+    <span class="sparkle s3">✧</span>
+    <span class="sparkle s4">✦</span>
+    <span class="sparkle s5">✦</span>
+    <span class="clover-deco c1">✿</span>
+    <span class="clover-deco c2">✿</span>
+  </div>
+
+  <!-- Flash overlay for Polaroid -->
+  <div id="cameraFlash" class="camera-flash" aria-hidden="true"></div>
+  <!-- Confetti canvas for Celebration Cake -->
+  <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- ==================== STAGE 0: ADMISSION TICKET ==================== -->
+  <section id="screenTicket" class="screen active" aria-label="游乐园门票">
+    <div class="ticket-stage">
+      <p class="ticket-eyebrow">A LITTLE AMUSEMENT PARK FOR YOU</p>
+      <h1 class="ticket-heading" id="ticketHeading">送给你的小小游乐园</h1>
+
+      <div class="ticket-wrapper" id="ticketWrapper">
+        <!-- Main Left Body of Ticket -->
+        <div class="ticket-main">
+          <div class="ticket-inner-border">
+            <div class="ticket-top-row">
+              <span class="ticket-badge" id="ticketOccasion">HAPPY SPECIAL DAY · 专属礼物</span>
+              <span class="ticket-serial" id="ticketSerial">NO. 20261201</span>
+            </div>
+            <div class="ticket-title-group">
+              <h2>WONDERLAND</h2>
+              <p class="ticket-sub" id="ticketRecipientLine">致 最特别的你 · 单人无限次畅玩券</p>
+            </div>
+            <div class="ticket-icons-preview">
+              <span>✦ 旋转木马八音盒</span>
+              <span>·</span>
+              <span>✦ 惊喜扭蛋机</span>
+              <span>·</span>
+              <span>✦ 显影拍立得</span>
+              <span>·</span>
+              <span>✦ 许愿小蛋糕</span>
+            </div>
+            <div class="ticket-footer-note" id="ticketNote">
+              这里装满了想对你说的话、一起攒下的小确幸，还有只为你点亮的烛光。准备好了吗？
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Perforated Tear Line -->
+        <div class="ticket-perforation" id="ticketPerforation" role="slider" tabindex="0"
+             aria-label="向下滑动撕开门票" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="notch notch-top"></div>
+          <div class="perf-track">
+            <div class="perf-torn-fill" id="perfTornFill"></div>
+            <div class="perf-dots"></div>
+          </div>
+          <div class="tear-handle" id="tearHandle" title="按住向下滑动撕开">
+            <span>✂</span>
+          </div>
+          <div class="notch notch-bottom"></div>
+        </div>
+
+        <!-- Detachable Right Stub -->
+        <div class="ticket-stub" id="ticketStub">
+          <div class="stub-inner">
+            <span class="stub-vertical">ADMIT ONE</span>
+            <span class="stub-cn">入园副券</span>
+            <span class="stub-heart">♥</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Optional Secret Passcode Gate (controlled via Gift Studio!) -->
+      <div class="passcode-gate-box" id="passcodeGateBox" hidden>
+        <p class="passcode-q" id="passcodeQuestionText">🔐 入园检票小暗号：请输入我们的专属纪念数字</p>
+        <div class="passcode-input-row">
+          <input type="text" id="passcodeAnswerInput" placeholder="输入暗号解锁门票…" autocomplete="off" />
+          <button type="button" class="primary-pastel-btn" id="passcodeSubmitBtn">解锁门票</button>
+        </div>
+        <span class="passcode-err" id="passcodeErrorMsg" hidden>暗号不对哦，再想想看 ✦</span>
+      </div>
+
+      <div class="ticket-hint-area" id="ticketHintArea">
+        <p class="ticket-instruction" id="ticketInstruction">
+          <span class="pulse-dot"></span> 按住虚线上的小剪刀向下滑动，亲手撕开门票入园
+        </p>
+        <button type="button" class="subtle-link-btn" id="quickTearBtn">轻触直接撕开门票 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== STAGE 1: DREAMY LOADING ==================== -->
+  <section id="screenLoading" class="screen" aria-label="入园加载中">
+    <div class="loading-center">
+      <div class="chase-wheel">
+        <!-- Rotating ring of letters + cat & puppy chasing, faithfully recreating Screenshot 1 -->
+        <div class="chase-orbit" id="chaseOrbit">
+          <svg viewBox="0 0 240 240" class="orbit-svg">
+            <!-- Top Cat Silhouette -->
+            <g transform="translate(103, 6)" fill="#4aa3ba">
+              <path d="M8 18 C7 13, 10 9, 14 9 L15 4 L19 8 L23 8 L27 4 L28 9 C31 10, 33 14, 31 18 C32 22, 29 26, 25 26 L25 32 L22 32 L22 26 L13 26 L13 32 L10 32 L10 25 C6 23, 3 18, 4 13 C5 11, 7 12, 6 15 C5 18, 7 20, 8 18 Z"/>
+            </g>
+            <!-- Bottom Puppy Silhouette -->
+            <g transform="translate(103, 200)" fill="#4aa3ba">
+              <path d="M9 14 C9 10, 12 8, 16 8 L24 8 C27 6, 31 6, 32 9 C33 12, 30 14, 28 14 L28 24 L25 24 L25 18 L14 18 L14 24 L11 24 L11 17 C7 16, 5 13, 6 9 C7 8, 9 9, 9 14 Z"/>
+            </g>
+            <!-- Circular spaced letters around center -->
+            <g id="orbitLetters" fill="#4aa3ba" font-family="Georgia, 'Times New Roman', serif" font-size="13.5" font-weight="600"></g>
+          </svg>
+        </div>
+        <span class="loading-word">loading</span>
+      </div>
+      <p class="loading-caption">正在为你点亮游乐园的灯光与八音盒…</p>
+    </div>
+  </section>
+
+  <!-- ==================== STAGE 2: AMUSEMENT PARK SCENES ==================== -->
+  <main id="screenPark" class="screen" aria-label="游乐园互动场景">
+    <!-- Top Floating Controls -->
+    <header class="park-topbar">
+      <button type="button" class="pill-icon-btn" id="replayTicketBtn" title="重新查看入园门票">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>
+          <path d="M13 5v2M13 17v2M13 11v2"/>
+        </svg>
+        <span class="hide-sm">门票</span>
+      </button>
+
+      <nav class="scene-tabs" aria-label="游乐园场景导航">
+        <button type="button" class="scene-tab active" data-target="carousel">
+          <span class="tab-num">01</span> 旋转木马
+        </button>
+        <button type="button" class="scene-tab" data-target="gashapon">
+          <span class="tab-num">02</span> 扭蛋机
+        </button>
+        <button type="button" class="scene-tab" data-target="polaroid">
+          <span class="tab-num">03</span> 拍立得
+        </button>
+        <button type="button" class="scene-tab" data-target="cake">
+          <span class="tab-num">04</span> 庆祝蛋糕
+        </button>
+        <button type="button" class="scene-tab" data-target="scratch">
+          <span class="tab-num">05</span> 刮刮乐
+        </button>
+        <button type="button" class="scene-tab" data-target="fireworks">
+          <span class="tab-num">06</span> 烟花秀
+        </button>
+      </nav>
+
+      <div class="topbar-right">
+        <button type="button" class="pill-icon-btn" id="toggleGiftModeBtn" title="切换收礼纯享预览模式（隐藏编辑上传按钮）">
+          <span id="giftModeLabel">🎀 纯享预览</span>
+        </button>
+        <button type="button" class="pill-icon-btn creator-only" id="openCustomizeBtn" title="选择主题模板或替换文字、语音、照片">
+          <span>✦ 定制礼物</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ---------- SCENE A: THE CAROUSEL MUSIC BOX ---------- -->
+    <article id="scene-carousel" class="park-scene active">
+      <div class="scene-header">
+        <h2 class="scene-title-cn">旋转木马</h2>
+        <span class="scene-title-en">The Carousel</span>
+      </div>
+
+      <div class="carousel-stage">
+        <!-- Floating musical notes (visible when playing) -->
+        <span class="float-note n1" aria-hidden="true">♪</span>
+        <span class="float-note n2" aria-hidden="true">♫</span>
+        <span class="float-note n3" aria-hidden="true">♪</span>
+
+        <!-- Orbiting Voice Message Bubbles (appear after winding up, matching Screenshot 5) -->
+        <div class="voice-bubbles-layer" id="voiceBubblesLayer"></div>
+
+        <!-- Center 3D Layered Rotating Carousel Prop + Interactive Golden Wind-Up Key -->
+        <div class="carousel-box-wrap" id="carouselBoxWrap">
+          <div class="carousel-glow"></div>
+
+          <!-- 60fps 3D Layered Stage (820:820 = 1:1 aspect ratio) -->
+          <div class="carousel-3d-rig" id="carouselRig" title="点击发条开启旋转，也可左右拖动拨转木马">
+            <!-- z-index: 5 — Base, Turntable Deck, Back Structure -->
+            <img src="./assets/carousel_pavilion.png" alt="旋转木马音乐盒底座" class="rig-layer rig-pavilion" id="carouselImg" draggable="false" />
+
+            <!-- z-index: 8..32 (dynamic per horse cos(theta)) — 5 Orbiting Golden Poles + Prancing Horses -->
+            <div class="rig-orbit-container" id="carouselOrbitContainer"></div>
+
+            <!-- z-index: 20 — Central Ornate Pillar (occludes back-half horses, behind front-half horses!) -->
+            <img src="./assets/carousel_pillar.png" alt="" aria-hidden="true" class="rig-layer rig-pillar" draggable="false" />
+
+            <!-- z-index: 40 — Scalloped Canopy Roof Overhang (tucks pole tops neatly underneath eaves!) -->
+            <img src="./assets/carousel_canopy.png" alt="" aria-hidden="true" class="rig-layer rig-canopy" draggable="false" />
+          </div>
+
+          <!-- Interactive Wind-Up Key seamlessly tucked into bottom-right base rim -->
+          <button type="button" class="windup-key-btn" id="windupKeyBtn" aria-label="拧动发条开启音乐盒" title="点击拧动发条">
+            <svg viewBox="0 0 84 64" class="windup-svg">
+              <defs>
+                <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#fff2c2" />
+                  <stop offset="45%" stop-color="#e3ba67" />
+                  <stop offset="100%" stop-color="#b48332" />
+                </linearGradient>
+              </defs>
+              <rect x="0" y="28" width="32" height="8" rx="3" fill="url(#goldGrad)" stroke="#9e6f25" stroke-width="1.2"/>
+              <circle cx="30" cy="32" r="5.5" fill="url(#goldGrad)" stroke="#9e6f25" stroke-width="1.2"/>
+              <g class="key-wings">
+                <path d="M33 32 C35 12, 62 8, 66 22 C68 29, 54 32, 46 32 C54 32, 68 35, 66 42 C62 56, 35 52, 33 32 Z"
+                      fill="url(#goldGrad)" stroke="#9e6f25" stroke-width="1.4" />
+                <circle cx="52" cy="22" r="5.2" fill="#fdf6f8" stroke="#b48332" stroke-width="1.1"/>
+                <circle cx="52" cy="42" r="5.2" fill="#fdf6f8" stroke="#b48332" stroke-width="1.1"/>
+              </g>
+            </svg>
+            <span class="key-ripple"></span>
+          </button>
+        </div>
+
+        <!-- Spoken / Transcript Letter Card when playing a voice note -->
+        <div class="voice-transcript-pop" id="voiceTranscriptPop" hidden>
+          <div class="vt-head">
+            <span class="vt-tag" id="voiceTranscriptTag">✦ 留给你的悄悄话</span>
+            <button type="button" class="vt-close" id="closeTranscriptBtn" aria-label="收起">✕</button>
+          </div>
+          <p id="voiceTranscriptText"></p>
+        </div>
+      </div>
+
+      <!-- Bottom Caption & Audio Scrubber Bar (matching Screenshot 5 & 6) -->
+      <div class="carousel-footer">
+        <p class="scene-prompt" id="carouselPrompt">转动右下角金色发条，开启音乐盒</p>
+
+        <div class="carousel-player" id="carouselPlayer" hidden>
+          <button type="button" class="mini-ctrl-btn" id="carouselPlayPauseBtn" title="暂停/播放音乐盒">❚❚</button>
+          <input type="range" id="carouselProgress" class="pastel-range" min="0" max="100" value="0" aria-label="音乐进度" />
+          <span class="player-time" id="carouselTime">0:00 / 0:32</span>
+          <button type="button" class="mini-ctrl-btn" id="carouselMuteBtn" title="静音切换" aria-label="静音切换">
+            <svg id="volSvgIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- 4 Built-in Music Box Melodies Switcher -->
+        <div class="melody-picker-bar" id="melodyPickerBar">
+          <span class="skin-bar-label">八音盒曲目：</span>
+          <button type="button" class="skin-chip active" data-melody="waltz">🎵 奇妙圆舞曲</button>
+          <button type="button" class="skin-chip" data-melody="birthday">🎂 生日快乐</button>
+          <button type="button" class="skin-chip" data-melody="canon">🥂 卡农 Canon</button>
+          <button type="button" class="skin-chip" data-melody="breeze">🍃 晴空微风</button>
+        </div>
+
+        <div class="carousel-voice-actions creator-only">
+          <button type="button" class="soft-action-pill" id="recordVoiceBtn">
+            <span class="dot-rec"></span> 录一段真声留言
+          </button>
+          <label class="soft-action-pill upload-label">
+            ↑ 上传录音 / 专属音乐
+            <input type="file" id="uploadVoiceInput" accept="audio/*" hidden />
+          </label>
+        </div>
+      </div>
+    </article>
+
+    <!-- ---------- SCENE B: GASHAPON MACHINE (Dynamic Tumbling Dome + Split-Shell Crack + 12 Keepsakes) ---------- -->
+    <article id="scene-gashapon" class="park-scene">
+      <div class="scene-header">
+        <h2 class="scene-title-cn">扭蛋机</h2>
+        <span class="scene-title-en">Gashapon Machine</span>
+      </div>
+
+      <div class="gashapon-layout">
+        <!-- Left: Pink Gashapon Machine + Dynamic Physics Dome + Multi-Stage Capsule Drop/Crack -->
+        <div class="gashapon-machine-col">
+          <div class="gashapon-wrap" id="gashaponWrap">
+            <!-- Dynamic 3D Glossy Pastel Spheres inside the Crystal Dome! -->
+            <div class="dome-balls-chamber" id="gashaponDomeBalls" aria-hidden="true"></div>
+
+            <!-- Empty-Dome Crystal Glass & Pink Machine Body -->
+            <img src="./assets/gashapon-empty.png" alt="粉色扭蛋机" class="gashapon-img" draggable="false" />
+
+            <!-- Interactive Champagne-Gold Knob overlaid on center dial -->
+            <button type="button" class="gashapon-knob" id="gashaponKnob" aria-label="旋转扭蛋机旋钮" title="点击旋转抽扭蛋">
+              <span class="knob-bar"></span>
+            </button>
+
+            <!-- Multi-Stage Rolling & Split-Shell Opening Capsule Stage! -->
+            <div class="capsule-stage-fx" id="droppedCapsule" hidden>
+              <div class="capsule-burst-stars" aria-hidden="true">✦ ✧ ★ ✧ ✦</div>
+              <div class="capsule-shell-left" id="capShellTop"></div>
+              <div class="capsule-prize-peek" id="capPrizePeek"></div>
+              <div class="capsule-shell-right" id="capShellBottom"></div>
+            </div>
+          </div>
+
+          <p class="scene-prompt" id="gashaponPrompt">点击金色旋钮，扭出一颗专属惊喜 (0/12)</p>
+          <div style="display:flex;gap:12px;align-items:center;">
+            <button type="button" class="subtle-link-btn" id="refillGashaponBtn">🔄 重新补满球舱 (12颗)</button>
+          </div>
+        </div>
+
+        <!-- Right: 12-Slot Cream Keepsake Treasure Cabinet (3x4 Grid!) -->
+        <div class="gashapon-board-col">
+          <div class="keepsake-board">
+            <span class="board-star-pin" aria-hidden="true">★</span>
+            <span class="board-star-pin pin-br" aria-hidden="true">✦</span>
+            <div class="board-top-bar">
+              <span class="board-label">WONDERLAND TREASURY · 12 格惊喜珍藏柜</span>
+              <span class="board-count" id="boardCountBadge">已收集 0 / 12</span>
+            </div>
+            <div class="keepsake-slots slots-12" id="keepsakeSlots"></div>
+            <p class="board-footnote">每次扭出彩球都会裂壳揭晓，点击任意已点亮藏品可放大阅读专属寄语</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ---------- SCENE C: POLAROID CAMERA (Authentic Fujifilm Instax Mini) ---------- -->
+    <article id="scene-polaroid" class="park-scene">
+      <div class="scene-header">
+        <h2 class="scene-title-cn">拍立得</h2>
+        <span class="scene-title-en">Instax Mini Camera</span>
+      </div>
+
+      <div class="polaroid-layout">
+        <!-- Left: Retro Pastel Camera + Live Selfie Lens + Film Stock Picker -->
+        <div class="polaroid-camera-col">
+          <div class="camera-stage">
+            <div class="camera-wrap" id="cameraWrap">
+              <img src="./assets/polaroid.png" alt="奶油粉拍立得相机" class="polaroid-img" draggable="false" />
+              <!-- Live Circular Selfie Mirror Lens (cx:48.8%, cy:49.9%, d:22%) -->
+              <div class="lens-live-wrap" id="lensLiveWrap" hidden>
+                <video id="cameraLensVideo" autoplay playsinline muted></video>
+              </div>
+              <!-- Pop-up Clear Instax Viewfinder Monitor (with 3-2-1 countdown & camera flip!) -->
+              <div class="selfie-monitor-card" id="selfieMonitorCard" hidden>
+                <div class="monitor-screen">
+                  <video id="selfieMonitorVideo" autoplay playsinline muted></video>
+                  <span class="countdown-overlay" id="selfieCountdown" hidden>3</span>
+                </div>
+                <div class="monitor-bar">
+                  <label class="monitor-opt">
+                    <input type="checkbox" id="selfieTimerToggle" checked /> 3秒倒计时
+                  </label>
+                  <button type="button" class="monitor-mini-btn" id="flipCameraFacingBtn" title="切换手机前后置摄像头">🔄 翻转镜头</button>
+                </div>
+              </div>
+              <!-- Tactile Shutter Hotspot accurately aligned onto top-right pink shutter button -->
+              <button type="button" class="shutter-hotspot" id="shutterBtn" aria-label="按下快门拍照" title="点击相机快门拍照">
+                <span class="shutter-ring"></span>
+              </button>
+            </div>
+
+            <!-- Developing Instax Mini Film Eject Slot Container -->
+            <div class="eject-slot-zone" id="ejectSlotZone"></div>
+          </div>
+
+          <!-- Switchable Instax Mini Film Frame Skins (Classic White, Confetti Sprinkles, Sakura, Polka) -->
+          <div class="film-skin-bar" aria-label="选择拍立得相纸花色">
+            <span class="skin-bar-label">相纸款式：</span>
+            <button type="button" class="skin-chip active" data-skin="classic" title="经典象牙原白相纸">经典原白</button>
+            <button type="button" class="skin-chip" data-skin="confetti" title="彩色糖果碎屑边框相纸">彩色糖针</button>
+            <button type="button" class="skin-chip" data-skin="sakura" title="樱花粉雾渐变相纸">樱花粉雾</button>
+            <button type="button" class="skin-chip" data-skin="starry" title="星夜蓝紫相纸">星夜微光</button>
+          </div>
+
+          <div class="polaroid-Status-row" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;">
+            <span class="film-counter-pill" id="filmCounterBadge">剩余相纸 10 / 10</span>
+            <button type="button" class="subtle-link-btn" id="reloadFilmBtn" title="换装一盒新的10张富士拍立得相纸">🎞️ 换新胶卷盒(+10)</button>
+          </div>
+
+          <div class="polaroid-controls">
+            <button type="button" class="primary-pastel-btn" id="takePhotoMainBtn">✦ 按下快门吐片显影</button>
+            <button type="button" class="soft-action-pill" id="toggleSelfieBtn">🤳 镜头实拍自拍</button>
+            <label class="soft-action-pill upload-label" title="手机端可直接拉起系统相机实拍或从相册选图冲印">
+              📷 手机相机/选图冲印
+              <input type="file" id="uploadPolaroidInput" accept="image/*" multiple hidden />
+            </label>
+          </div>
+          <p class="scene-prompt" id="polaroidPrompt">相纸可在右侧桌面自由拖动摆拍，点击相纸可翻看背面或下载成片</p>
+        </div>
+
+        <!-- Right: Interactive Scattered Instax Mini Photo Desk -->
+        <div class="polaroid-wall-col">
+          <div class="desk-topbar">
+            <span class="desk-topbar-label" id="deskCountLabel">相纸桌面 · 可拖动摆拍或悬停右上角删除</span>
+            <button type="button" class="subtle-link-btn" id="clearPolaroidDeskBtn" hidden>清空桌面相纸</button>
+          </div>
+          <div class="polaroid-wall" id="polaroidWall">
+            <div class="wall-empty-hint" id="wallEmptyHint">
+              <div class="empty-polaroid-sketch">
+                <span>✦</span>
+              </div>
+              <p>按下左侧快门吐出富士竖幅相纸<br/>每一张拍立得，都是时间对我们的嘉许</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ---------- SCENE D: CELEBRATION CAKE (5 Viral Cakes + Dynamic Age Candles) ---------- -->
+    <article id="scene-cake" class="park-scene">
+      <div class="scene-header">
+        <h2 class="scene-title-cn">庆祝蛋糕</h2>
+        <span class="scene-title-en">Celebration Patisserie</span>
+      </div>
+
+      <div class="cake-stage">
+        <!-- 5 Viral Influencer Cake Selector Pills -->
+        <div class="cake-selector-bar" id="cakeStyleBar" aria-label="选择网红庆祝蛋糕款式">
+          <button type="button" class="cake-chip active" data-cake="macaron">🎀 双层马卡龙</button>
+          <button type="button" class="cake-chip" data-cake="coquette">🍓 草莓蝴蝶结</button>
+          <button type="button" class="cake-chip" data-cake="pistachio">🌿 开心果雏菊</button>
+          <button type="button" class="cake-chip" data-cake="sunset">🍑 落日蜜桃金箔</button>
+          <button type="button" class="cake-chip" data-cake="bear">🧸 焦糖奶萌小熊</button>
+        </div>
+
+        <div class="cake-wrap" id="cakeWrap" data-cake-style="macaron">
+          <!-- Dynamic Age Candles (3D Number Candles OR Tens+Ones Stick Candles) -->
+          <div class="candles-row" id="candlesRow"></div>
+          <img src="./assets/cake.png" alt="网红庆祝蛋糕" class="cake-img" id="cakeMainImg" draggable="false" />
+        </div>
+
+        <!-- Age & Candle Type Bar -->
+        <div class="age-candle-bar" id="ageCandleBar">
+          <span class="age-bar-label">寿星岁数/数字：</span>
+          <div class="age-stepper">
+            <button type="button" class="age-step-btn" id="ageMinusBtn" aria-label="减小年龄">−</button>
+            <input type="number" id="cakeAgeInput" min="1" max="999" value="18" aria-label="蜡烛年龄数字" />
+            <button type="button" class="age-step-btn" id="agePlusBtn" aria-label="增加年龄">+</button>
+          </div>
+          <div class="candle-mode-switch">
+            <button type="button" class="cmode-btn active" data-cmode="number">🔢 数字蜡烛</button>
+            <button type="button" class="cmode-btn" data-cmode="stick">🕯️ 细条蜡烛</button>
+          </div>
+          <span class="candle-rule-hint" id="candleRuleHint">18 岁立体奶油数字蜡烛</span>
+        </div>
+
+        <!-- Wish Revealed Banner after blowing out candles -->
+        <div class="wish-complete-banner" id="wishCompleteBanner" hidden>
+          <p class="wish-headline" id="wishHeadline">✦ 烛光化作星光，你许下的愿望一定会实现 ✦</p>
+          <div class="wish-actions-row">
+            <button type="button" class="primary-pastel-btn" id="openWishCardBtn">拆开专属祝福信与纪念票根</button>
+            <button type="button" class="soft-action-pill" id="relightCandlesBtn">重新点燃蜡烛</button>
+          </div>
+        </div>
+
+        <!-- Microphone Breath Status Bar -->
+        <div class="cake-mic-bar" id="cakeMicBar">
+          <div class="mic-status-pill" id="micStatusPill">
+            <span class="mic-dot" id="micDot"></span>
+            <span id="micStatusText">先闭上眼睛在心里默念一个愿望，再吹灭蜡烛吧</span>
+            <div class="breath-meter" title="吹气强度">
+              <div class="breath-fill" id="breathFill"></div>
+            </div>
+          </div>
+
+          <div class="cake-btn-group">
+            <button type="button" class="primary-pastel-btn" id="enableMicBtn">开启麦克风吹气灭蜡烛</button>
+            <button type="button" class="soft-action-pill" id="tapBlowBtn">轻触吹灭蜡烛</button>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ---------- SCENE E: LUCKY SCRATCH CARD BOOTH (内置24款大奖池) ---------- -->
+    <article id="scene-scratch" class="park-scene">
+      <div class="scene-header">
+        <h2 class="scene-title-cn">幸运刮刮乐</h2>
+        <span class="scene-title-en">Lucky Scratch Booth</span>
+      </div>
+
+      <p class="scene-prompt scratch-top-prompt" id="scratchPromptText">
+        🪙 用手指或鼠标刮开金属涂层 · 内置 24 款走心惊喜大奖池，每次重抽均真随机盲抽 4 张！
+      </p>
+
+      <div class="scratch-grid" id="scratchGrid"></div>
+
+      <div class="scratch-actions">
+        <button type="button" class="primary-pastel-btn" id="resetScratchBtn">🎲 从 24 款奖池随机换一批</button>
+        <button type="button" class="soft-action-pill" id="revealAllScratchBtn">✨ 一键刮开当前 4 张</button>
+      </div>
+    </article>
+
+    <!-- ---------- SCENE F: SHINKAI TWILIGHT HDR CASTLE FIREWORKS ---------- -->
+    <article id="scene-fireworks" class="park-scene">
+      <canvas id="fireworksSkyCanvas" class="fireworks-sky-canvas"></canvas>
+      <div class="sky-lanterns-layer" id="skyLanternsLayer"></div>
+
+      <div class="scene-header fw-overlay-ui">
+        <h2 class="scene-title-cn">烟花秀</h2>
+        <span class="scene-title-en">Dreamy Castle Fireworks</span>
+      </div>
+
+      <div class="fw-castle-stage" id="fireworksStageBox" title="轻触天空绽放高定礼花 · 摩天轮正在梦幻旋转">
+        <div class="castle-halo"></div>
+        <div class="castle-ferris-rig" id="castleFerrisRig">
+          <!-- Layer 1: Castle Back Terrace & Pedestal Shadow -->
+          <img src="./assets/castle-base.png" alt="梦幻游乐园城堡底座" class="castle-base-img" draggable="false" />
+
+          <!-- Layer 2: 60fps Rotating Champagne-Gold Filigree Ferris Wheel + Upright Pastel Gondolas -->
+          <svg class="ferris-svg-layer" id="ferrisSvgLayer" viewBox="0 0 780 820" aria-hidden="true">
+            <defs>
+              <linearGradient id="fwGoldRim" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fff8e2" />
+                <stop offset="38%" stop-color="#ead09c" />
+                <stop offset="72%" stop-color="#c49a5c" />
+                <stop offset="100%" stop-color="#edd4a2" />
+              </linearGradient>
+              <radialGradient id="fwGoldHub" cx="35%" cy="32%" r="68%">
+                <stop offset="0%" stop-color="#fff9e8" />
+                <stop offset="50%" stop-color="#e4be88" />
+                <stop offset="100%" stop-color="#b48550" />
+              </radialGradient>
+              <filter id="fwSoftShadow" x="-15%" y="-15%" width="130%" height="130%">
+                <feDropShadow dx="2" dy="4" stdDeviation="3.5" flood-color="#8c6e66" flood-opacity="0.2" />
+              </filter>
+            </defs>
+
+            <!-- Fixed Golden Filigree A-Frame Support Stand on Right Terrace -->
+            <g class="ferris-stand-group" filter="url(#fwSoftShadow)">
+              <path d="M 424 304 L 386 598 M 424 304 L 506 598" stroke="url(#fwGoldRim)" stroke-width="11" stroke-linecap="round" />
+              <path d="M 424 304 L 386 598 M 424 304 L 506 598" stroke="#fff8e4" stroke-width="2.8" stroke-linecap="round" opacity="0.68" />
+              <path d="M 398 506 Q 446 486 488 506 M 407 440 Q 446 426 473 440" fill="none" stroke="url(#fwGoldRim)" stroke-width="5.5" stroke-linecap="round" />
+              <path d="M 395 546 C 414 518, 436 518, 446 546 C 456 518, 478 518, 496 546" fill="none" stroke="url(#fwGoldRim)" stroke-width="4" stroke-linecap="round" />
+              <rect x="366" y="592" width="46" height="15" rx="7" fill="url(#fwGoldRim)" stroke="#b88e52" stroke-width="1.5" />
+              <rect x="482" y="592" width="50" height="15" rx="7" fill="url(#fwGoldRim)" stroke="#b88e52" stroke-width="1.5" />
+            </g>
+
+            <!-- Rotating Wheel Rim & Heart-Scrollwork Filigree Spokes -->
+            <g id="ferrisWheelRotor" filter="url(#fwSoftShadow)"></g>
+
+            <!-- 10 Gravity-Upright 3D Pastel Macaron Gondola Cabins -->
+            <g id="ferrisGondolasGroup" filter="url(#fwSoftShadow)"></g>
+
+            <!-- Fixed Central Porcelain-Rose & Champagne-Gold Hub Medallion -->
+            <g transform="translate(424, 304)" filter="url(#fwSoftShadow)">
+              <circle r="29" fill="url(#fwGoldRim)" stroke="#b88d52" stroke-width="2" />
+              <circle r="20" fill="url(#fwGoldHub)" stroke="#fff6de" stroke-width="1.8" />
+              <circle r="11.5" fill="#e0b0aa" stroke="#fff4e4" stroke-width="1.6" />
+              <circle cx="-3.5" cy="-3.5" r="3.2" fill="#fffaf4" opacity="0.8" />
+            </g>
+          </svg>
+
+          <!-- Layer 3: Foreground 3D Castle Spires & Front Scalloped Rim (occludes left side of wheel!) -->
+          <img src="./assets/castle-front.png" alt="梦幻游乐园城堡与旋转摩天轮" class="castle-front-img" draggable="false" />
+        </div>
+      </div>
+
+      <div class="fireworks-wish-bar fw-overlay-ui">
+        <p class="scene-prompt fw-prompt-text">✨ 自动巡演礼花绽放中 · 轻触天空任意处可连发绚丽礼花</p>
+        <div class="wish-capsule-bar">
+          <input type="text" id="fireworkWishInput" maxlength="18" placeholder="写一句心愿升空绽放（如：愿我们岁岁常欢愉）" />
+          <button type="button" class="primary-pastel-btn" id="launchWishLanternBtn">✦ 发射心愿礼花</button>
+          <button type="button" class="soft-action-pill" id="finaleShowBtn">🎆 全场齐放</button>
+          <button type="button" class="soft-action-pill active-auto" id="toggleAutoFwBtn" title="自动连发背景烟花秀">自动巡演: 开</button>
+        </div>
+        <div class="quick-wish-tags">
+          <button type="button" class="wish-tag-chip" data-wish="岁岁常欢愉">岁岁常欢愉</button>
+          <button type="button" class="wish-tag-chip" data-wish="永远开心自由">永远开心自由</button>
+          <button type="button" class="wish-tag-chip" data-wish="我们一直都在">我们一直都在</button>
+          <button type="button" class="wish-tag-chip" data-wish="万事皆胜意">万事皆胜意</button>
+        </div>
+      </div>
+    </article>
+
+    <!-- Prev / Next Scene Floating Arrows -->
+    <div class="scene-pager">
+      <button type="button" class="pager-arrow" id="prevSceneBtn" aria-label="上一个场景">‹</button>
+      <span class="pager-indicator" id="pagerIndicator">1 / 6</span>
+      <button type="button" class="pager-arrow" id="nextSceneBtn" aria-label="下一个场景">›</button>
+    </div>
+  </main>
+
+  <!-- ==================== MODAL: ITEM / 3D FLIP POLAROID / WISH LETTER ==================== -->
+  <div class="modal-backdrop" id="detailModal" hidden>
+    <div class="modal-card" id="detailModalCard" role="dialog" aria-modal="true">
+      <button type="button" class="modal-close-btn" id="closeDetailModal" aria-label="关闭">✕</button>
+      <div id="detailModalBody"></div>
+    </div>
+  </div>
+
+  <!-- ==================== DRAWER: 5-TAB GIFT CUSTOMIZER STUDIO (礼物定制工坊) ==================== -->
+  <aside class="customizer-backdrop" id="customizerBackdrop" hidden>
+    <div class="customizer-drawer" role="dialog" aria-label="定制专属游乐园礼物工坊">
+      <div class="drawer-header">
+        <div>
+          <h3>✦ 专属游乐园礼物工坊</h3>
+          <p>全方位定制主题配色、入园暗号锁、八音盒曲目、12颗扭蛋、刮刮乐奖池与纪念照</p>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeCustomizerBtn">✕</button>
+      </div>
+
+      <!-- 5-Tab Studio Navigation -->
+      <nav class="studio-tabs" id="studioTabs">
+        <button type="button" class="studio-tab active" data-stab="theme">🎨 主题外观</button>
+        <button type="button" class="studio-tab" data-stab="ticket">🎟️ 门票暗号</button>
+        <button type="button" class="studio-tab" data-stab="music">🎵 音乐语音</button>
+        <button type="button" class="studio-tab" data-stab="surprises">🔮 扭蛋刮卡</button>
+        <button type="button" class="studio-tab" data-stab="memories">🎂 相册蛋糕</button>
+      </nav>
+
+      <div class="drawer-body">
+        <!-- TAB 1: THEME & COLOR PALETTE -->
+        <div class="studio-pane active" data-spane="theme">
+          <section class="cfg-section preset-section">
+            <h4>✨ 一键套用节日 / 关系全站文案模板</h4>
+            <div class="preset-chips" id="presetChips">
+              <button type="button" class="preset-chip" data-preset="birthday">🎂 挚友生日礼</button>
+              <button type="button" class="preset-chip" data-preset="anniversary">🥂 恋爱/纪念日</button>
+              <button type="button" class="preset-chip" data-preset="farewell">🌸 毕业/远行祝福</button>
+              <button type="button" class="preset-chip" data-preset="cheerup">☀️ 日常治愈惊喜</button>
+            </div>
+          </section>
+
+          <section class="cfg-section">
+            <h4>🎨 全站马卡龙氛围主色调换肤</h4>
+            <div class="preset-chips" id="paletteChips">
+              <button type="button" class="preset-chip active" data-palette="sakura">🌸 初恋樱花粉</button>
+              <button type="button" class="preset-chip" data-palette="sea">🩵 海盐晴空蓝</button>
+              <button type="button" class="preset-chip" data-palette="lilac">💜 微醺丁香紫</button>
+              <button type="button" class="preset-chip" data-palette="apricot">🍑 奶油蜜桃杏</button>
+            </div>
+          </section>
+
+          <section class="cfg-section">
+            <h4>🎁 送礼分享快捷工具</h4>
+            <p style="font-size:12px;color:var(--ink-soft);line-height:1.6;">
+              定制完成后，你可以一键下载打包好的独立礼物网页文件（<code>.html</code>），或开启「🎀 纯享预览」隐藏所有编辑入口直接演示给朋友看！
+            </p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="primary-pastel-btn" id="downloadGiftHtmlBtn">💝 打包下载专属礼物网页 (.html)</button>
+              <button type="button" class="soft-action-pill" id="resetAllDefaultBtn">恢复出厂默认</button>
+            </div>
+          </section>
+        </div>
+
+        <!-- TAB 2: TICKET & PASSCODE LOCK -->
+        <div class="studio-pane" data-spane="ticket">
+          <section class="cfg-section">
+            <h4>🎟️ 入园门票信息</h4>
+            <label class="cfg-field">
+              <span>游乐园主标题</span>
+              <input type="text" id="cfgHeading" placeholder="送给你的小小游乐园" />
+            </label>
+            <div class="cfg-row-2">
+              <label class="cfg-field">
+                <span>节日 / 纪念日标签</span>
+                <input type="text" id="cfgOccasion" placeholder="HAPPY BIRTHDAY · 生日快乐" />
+              </label>
+              <label class="cfg-field">
+                <span>纪念编号 / 日期</span>
+                <input type="text" id="cfgSerial" placeholder="NO. 20261201" />
+              </label>
+            </div>
+            <label class="cfg-field">
+              <span>收礼人称呼行</span>
+              <input type="text" id="cfgRecipientLine" placeholder="致 最特别的你 · 单人无限次畅玩券" />
+            </label>
+            <label class="cfg-field">
+              <span>门票底部寄语</span>
+              <textarea id="cfgTicketNote" rows="2"></textarea>
+            </label>
+            <label class="cfg-field">
+              <span>加载圆环环绕字母（英文/拼音大写）</span>
+              <input type="text" id="cfgOrbitWord" maxlength="16" placeholder="WONDERLAND" />
+            </label>
+          </section>
+
+          <section class="cfg-section">
+            <h4>🔐 入园专属暗号密码锁（可选仪式感开关）</h4>
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+              <input type="checkbox" id="cfgPasscodeEnabled" style="accent-color:var(--rose-accent);" />
+              <span>开启检票暗号锁（答对问题后才能撕开门票入园）</span>
+            </label>
+            <label class="cfg-field">
+              <span>暗号提示问题</span>
+              <input type="text" id="cfgPasscodeQuestion" placeholder="例如：你的生日四位数字是？（如 0520）" />
+            </label>
+            <label class="cfg-field">
+              <span>正确暗号答案（不区分大小写）</span>
+              <input type="text" id="cfgPasscodeAnswer" placeholder="例如：0520" />
+            </label>
+          </section>
+        </div>
+
+        <!-- TAB 3: MUSIC BOX & VOICE NOTES -->
+        <div class="studio-pane" data-spane="music">
+          <section class="cfg-section">
+            <h4>🎵 默认八音盒背景旋律</h4>
+            <label class="cfg-field">
+              <span>选择拧动发条后的八音盒曲目</span>
+              <select id="cfgDefaultMelody" class="cfg-select">
+                <option value="waltz">🎵 奇妙圆舞曲（梦幻治愈默认）</option>
+                <option value="birthday">🎂 祝你生日快乐（八音盒水晶版）</option>
+                <option value="canon">🥂 卡农 Canon in D（浪漫纪念版）</option>
+                <option value="breeze">🍃 夏日晴空微风（温柔轻快版）</option>
+              </select>
+            </label>
+          </section>
+
+          <section class="cfg-section">
+            <h4>🎠 旋转木马语音胶囊（3段悄悄话）</h4>
+            <div id="cfgVoiceList" class="cfg-stack"></div>
+          </section>
+        </div>
+
+        <!-- TAB 4: 12 GASHAPON CAPSULES & SCRATCH POOL -->
+        <div class="studio-pane" data-spane="surprises">
+          <section class="cfg-section">
+            <h4>🔮 扭蛋机 12 颗专属惊喜寄语</h4>
+            <div id="cfgGashaponList" class="cfg-stack"></div>
+          </section>
+
+          <section class="cfg-section">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <h4>🪙 自定义刮刮乐特别大奖（与内置 20 款合并随机抽）</h4>
+              <button type="button" class="subtle-link-btn" id="addCustomScratchBtn">+ 新增一张大奖</button>
+            </div>
+            <div id="cfgScratchList" class="cfg-stack"></div>
+          </section>
+        </div>
+
+        <!-- TAB 5: POLAROID & CAKE -->
+        <div class="studio-pane" data-spane="memories">
+          <section class="cfg-section">
+            <h4>🎂 网红蛋糕款式、年龄蜡烛与祝福信</h4>
+            <div class="cfg-row-2">
+              <label class="cfg-field">
+                <span>默认寿星岁数 / 纪念数字</span>
+                <input type="number" id="cfgCakeAge" min="1" max="999" placeholder="18" />
+              </label>
+              <label class="cfg-field">
+                <span>默认网红蛋糕款式</span>
+                <select id="cfgCakeStyle" class="cfg-select">
+                  <option value="macaron">🎀 双层马卡龙蛋糕</option>
+                  <option value="coquette">🍓 草莓蝴蝶结蛋糕</option>
+                  <option value="pistachio">🌿 开心果雏菊蛋糕</option>
+                  <option value="sunset">🍑 落日蜜桃金箔蛋糕</option>
+                  <option value="bear">🧸 焦糖奶萌小熊蛋糕</option>
+                </select>
+              </label>
+            </div>
+            <label class="cfg-field">
+              <span>吹灭蜡烛后的提示语</span>
+              <input type="text" id="cfgWishHeadline" />
+            </label>
+            <label class="cfg-field">
+              <span>祝福信正文</span>
+              <textarea id="cfgWishLetter" rows="4"></textarea>
+            </label>
+            <label class="cfg-field">
+              <span>落款署名</span>
+              <input type="text" id="cfgWishSign" />
+            </label>
+          </section>
+
+          <section class="cfg-section">
+            <h4>📷 拍立得相纸标题与背面手写信</h4>
+            <div id="cfgPolaroidList" class="cfg-stack"></div>
+          </section>
+        </div>
+      </div>
+
+      <div class="drawer-footer">
+        <div class="drawer-footer-left">
+          <button type="button" class="soft-action-pill" id="exportGiftJsonBtn">导出 JSON</button>
+          <label class="soft-action-pill upload-label">
+            导入 JSON
+            <input type="file" id="importGiftJsonInput" accept="application/json" hidden />
+          </label>
+        </div>
+        <button type="button" class="primary-pastel-btn" id="saveCustomizerBtn">保存并应用 ✦</button>
+      </div>
+    </div>
+  </aside>
+
+  <script src="./audio.js?v=20261201v8"></script>
+  <script src="./app.js?v=20261201v8"></script>
+</body>
+</html>
