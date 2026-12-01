@@ -17,7 +17,9 @@ class WonderlandAudio {
 
     // Mic blow detection state
     this.micStream = null;
+    this.micSource = null;
     this.micAnalyser = null;
+    this.micSilentGain = null;
     this.micRaf = null;
     this.isMicListening = false;
 
@@ -34,7 +36,7 @@ class WonderlandAudio {
         this.ctx = new AudioCtx();
       }
     }
-    if (this.ctx && this.ctx.state === "suspended") {
+    if (this.ctx && this.ctx.state !== "running") {
       this.ctx.resume().catch(() => {});
     }
     return this.ctx;
@@ -449,7 +451,31 @@ class WonderlandAudio {
     });
   }
 
-  // --- Microphone Blow Detection for Celebration Cake ---
+  playBlowOutWhoosh() {
+    const ctx = this.ensureContext();
+    if (!ctx || this.muted) return;
+    const now = ctx.currentTime;
+    const len = Math.floor(ctx.sampleRate * 0.28);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      const t = i / len;
+      d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * t) * (1 - t * 0.5);
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const lp = ctx.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.setValueAtTime(1400, now);
+    lp.frequency.exponentialRampToValueAtTime(320, now + 0.26);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.09, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.27);
+    src.connect(lp).connect(g).connect(ctx.destination);
+    src.start(now);
+  }
+
+  // --- High-Sensitivity Dual-Domain (Time RMS + Full-Spectrum Air Hiss) Blow Detector ---
   async startBlowDetection(onLevel, onBlowTrigger) {
     if (this.isMicListening) return true;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -457,44 +483,111 @@ class WonderlandAudio {
     }
     try {
       const ctx = this.ensureContext();
-      this.micStream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          echoCancellation: false,
-          noiseSuppression: false,
-          autoGainControl: false
-        }
-      });
-      const source = ctx.createMediaStreamSource(this.micStream);
+      if (!ctx) return false;
+
+      // Request mic with autoGainControl enabled so soft phone-distance breaths are amplified clearly;
+      // fall back to plain { audio: true } if any mobile WebView rejects specific constraints.
+      try {
+        this.micStream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: false,
+            noiseSuppression: false,
+            autoGainControl: true
+          }
+        });
+      } catch {
+        this.micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      }
+
+      // CRITICAL on iOS Safari / WeChat / Chrome: getUserMedia often suspends/interrupts AudioContext!
+      if (ctx.state !== "running") {
+        await ctx.resume().catch(() => {});
+      }
+
+      this.micSource = ctx.createMediaStreamSource(this.micStream);
       this.micAnalyser = ctx.createAnalyser();
-      this.micAnalyser.fftSize = 512;
-      this.micAnalyser.smoothingTimeConstant = 0.55;
-      source.connect(this.micAnalyser);
+      this.micAnalyser.fftSize = 1024;
+      this.micAnalyser.minDecibels = -95;
+      this.micAnalyser.maxDecibels = -25;
+      this.micAnalyser.smoothingTimeConstant = 0.35;
+
+      // CRITICAL WebKit/Chromium pull fix: connect Analyser through a 0-gain node to destination
+      // so the audio thread always pulls live microphone samples into the AnalyserNode!
+      this.micSilentGain = ctx.createGain();
+      this.micSilentGain.gain.value = 0;
+      this.micSource.connect(this.micAnalyser);
+      this.micAnalyser.connect(this.micSilentGain);
+      this.micSilentGain.connect(ctx.destination);
 
       const freqData = new Uint8Array(this.micAnalyser.frequencyBinCount);
+      const timeData = new Uint8Array(this.micAnalyser.fftSize);
       this.isMicListening = true;
-      let sustainedFrames = 0;
+
+      let baseline = -1;
+      let frameCount = 0;
+      let blowCharge = 0;
+      let lastTriggerAt = 0;
 
       const sample = () => {
         if (!this.isMicListening || !this.micAnalyser) return;
+        if (ctx.state !== "running") {
+          ctx.resume().catch(() => {});
+        }
+
+        this.micAnalyser.getByteTimeDomainData(timeData);
         this.micAnalyser.getByteFrequencyData(freqData);
 
-        // Wind/blowing across a mic produces rich low-to-mid broadband energy (bins 1..28)
-        let lowSum = 0;
-        for (let i = 1; i <= 28; i++) {
-          lowSum += freqData[i];
+        // 1. Time-domain RMS & peak (catches direct airflow pressure & waveform bursts)
+        let sumSq = 0;
+        let peak = 0;
+        for (let i = 0; i < timeData.length; i++) {
+          const v = (timeData[i] - 128) / 128;
+          const av = Math.abs(v);
+          sumSq += v * v;
+          if (av > peak) peak = av;
         }
-        const avg = lowSum / 28; // 0..255
-        const normalized = Math.min(1, Math.max(0, (avg - 24) / 95));
+        const rms = Math.sqrt(sumSq / timeData.length);
+        const timeScore = Math.min(100, rms * 720 + peak * 90);
+
+        // 2. Frequency-domain low wind rumble (bins 1..20) + high breath air-hiss (bins 24..110, survives mobile OS noise suppression!)
+        let lowSum = 0;
+        for (let i = 1; i <= 20; i++) lowSum += freqData[i];
+        let hissSum = 0;
+        for (let j = 24; j <= 110; j++) hissSum += freqData[j];
+
+        const lowAvg = lowSum / 20;
+        const hissAvg = hissSum / 87;
+        const freqScore = lowAvg * 0.46 + hissAvg * 0.64;
+
+        const rawSignal = Math.max(timeScore, freqScore);
+        frameCount++;
+
+        // Auto-calibrate quiet room noise floor without locking onto an immediate blow
+        if (baseline < 0) {
+          baseline = Math.min(24, rawSignal);
+        } else if (frameCount <= 10) {
+          baseline = baseline * 0.7 + Math.min(26, rawSignal) * 0.3;
+        } else if (rawSignal < baseline) {
+          baseline = baseline * 0.85 + rawSignal * 0.15;
+        } else if (rawSignal < baseline + 5) {
+          baseline = Math.min(30, baseline + 0.02);
+        }
+
+        const delta = Math.max(0, rawSignal - baseline - 4.0);
+        const normalized = Math.min(1, delta / 24);
         onLevel(normalized);
 
-        if (normalized > 0.36) {
-          sustainedFrames++;
-          if (sustainedFrames >= 6) {
-            sustainedFrames = 0;
-            onBlowTrigger(normalized);
+        const nowMs = performance.now();
+        if (normalized >= 0.22) {
+          blowCharge += 0.10 + normalized * 0.18;
+          if (blowCharge >= 1.0 && nowMs - lastTriggerAt > 260) {
+            blowCharge = 0;
+            lastTriggerAt = nowMs;
+            this.playBlowOutWhoosh();
+            onBlowTrigger(Math.max(normalized, 0.8));
           }
         } else {
-          sustainedFrames = Math.max(0, sustainedFrames - 1);
+          blowCharge = Math.max(0, blowCharge - 0.06);
         }
 
         this.micRaf = requestAnimationFrame(sample);
@@ -503,7 +596,7 @@ class WonderlandAudio {
       this.micRaf = requestAnimationFrame(sample);
       return true;
     } catch (err) {
-      this.isMicListening = false;
+      this.stopBlowDetection();
       return false;
     }
   }
@@ -514,6 +607,14 @@ class WonderlandAudio {
       cancelAnimationFrame(this.micRaf);
       this.micRaf = null;
     }
+    try {
+      if (this.micSource) this.micSource.disconnect();
+      if (this.micAnalyser) this.micAnalyser.disconnect();
+      if (this.micSilentGain) this.micSilentGain.disconnect();
+    } catch {}
+    this.micSource = null;
+    this.micAnalyser = null;
+    this.micSilentGain = null;
     if (this.micStream) {
       this.micStream.getTracks().forEach((t) => t.stop());
       this.micStream = null;

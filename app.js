@@ -2648,28 +2648,51 @@ function initCakeScene() {
   });
 
   enableMicBtn.addEventListener("click", async () => {
+    if (window.wonderlandAudio.isMicListening) {
+      window.wonderlandAudio.stopBlowDetection();
+      updateMicUI(false);
+      return;
+    }
+
+    // Quiet background music box while listening so speaker sound doesn't mask soft breath
+    if (window.wonderlandAudio.musicPlaying) {
+      window.wonderlandAudio.pauseMusicBox();
+    }
+
+    const statusTxt = document.getElementById("micStatusText");
     const ok = await window.wonderlandAudio.startBlowDetection(
       (level) => {
         breathFill.style.width = `${Math.round(level * 100)}%`;
+        if (statusTxt && window.wonderlandAudio.isMicListening) {
+          statusTxt.textContent =
+            level > 0.16
+              ? "💨 感受到你的吹气啦！再持续吹一下～"
+              : "正在聆听吹气… 请对着手机底部/电脑麦克风呼气";
+        }
         document.querySelectorAll(".candle-unit:not(.blown-out) .candle-flame").forEach((fl, i) => {
-          if (level > 0.12) {
-            const tilt = (i % 2 === 0 ? 1 : -1) * (10 + level * 32);
-            fl.style.transform = `rotate(${tilt}deg) scaleY(${1 - level * 0.35})`;
+          if (level > 0.08) {
+            const tilt = (i % 2 === 0 ? 1 : -1) * (14 + level * 42);
+            fl.style.animation = "none";
+            fl.style.transform = `rotate(${tilt}deg) scaleY(${Math.max(0.3, 1 - level * 0.55)})`;
           } else {
+            fl.style.animation = "";
             fl.style.transform = "";
           }
         });
       },
-      (strength) => {
-        extinguishCandlesStep(strength > 0.62 ? 4 : 2);
+      () => {
+        // Extinguish all lit candles in a smooth cascading wave on a clear puff of breath!
+        extinguishCandlesStep(Math.max(4, candlesLit.length));
       }
     );
 
     if (ok) {
       updateMicUI(true);
     } else {
-      document.getElementById("micStatusText").textContent =
-        "浏览器未开启麦克风权限，可直接点击右侧「轻触吹灭蜡烛」许愿";
+      if (statusTxt) {
+        statusTxt.textContent =
+          "未获取到麦克风权限（微信内若被拦截可点右上角在浏览器打开，或点右侧「轻触吹灭蜡烛」）";
+      }
     }
   });
 
@@ -2730,9 +2753,9 @@ function updateMicUI(listening) {
   const btn = document.getElementById("enableMicBtn");
   if (listening) {
     dot.classList.add("listening");
-    txt.textContent = "正在聆听吹气… 请对着麦克风轻轻吹灭蜡烛";
-    btn.textContent = "麦克风聆听中…";
-    btn.disabled = true;
+    txt.textContent = "正在聆听吹气… 请对着手机底部/电脑麦克风呼气";
+    btn.textContent = "🎙️ 聆听吹气中（点击关闭）";
+    btn.disabled = false;
   } else {
     dot.classList.remove("listening");
     txt.textContent = "先闭上眼睛在心里默念一个愿望，再吹灭蜡烛吧";
